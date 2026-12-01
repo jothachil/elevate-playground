@@ -1,0 +1,28 @@
+{
+  "name": "Elevate Proto Template",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check",
+    "format": "biome format --write",
+    "update": "bun update --latest"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@lottiefiles/dotlottie-react": "^0.22.3",
+    "@tabler/icons-react": "^3.54.0",
+    "framer-motion": "^14.14.0",
+    "jotai": "^3.0.2",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
