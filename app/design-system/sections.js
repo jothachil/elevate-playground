@@ -45,4 +45,9 @@ export const sections = [
     title: "Bottom sheet",
     description: "Swipe-down drawer sheet",
   },
+  {
+    slug: "slide-to-accept",
+    title: "Slide to accept",
+    description: "Paged slider that accepts at the end",
+  },
 ];

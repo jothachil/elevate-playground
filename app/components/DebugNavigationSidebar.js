@@ -14,6 +14,26 @@ const debugPages = [
     id: "home",
     path: "/",
   },
+  {
+    id: "onboarding",
+    path: "/onboarding",
+  },
+  {
+    id: "privacy",
+    path: "/privacy-review",
+  },
+  {
+    id: "privacy-deck",
+    path: "/privacy-review/deck",
+  },
+  {
+    id: "privacy-scrub",
+    path: "/privacy-review/scrub",
+  },
+  {
+    id: "privacy-strip",
+    path: "/privacy-review/strip",
+  },
 ];
 
 const tabClassName =

@@ -26,10 +26,12 @@ bun run dev        # http://localhost:3000
 ## What's set up
 
 ### Fonts
+
 **Lufga** (weights 400–900 + italic) is self-hosted in `public/fonts` and loaded
 via `next/font/local` in `app/layout.js`. It's the default `font-sans`.
 
 ### Colors
+
 The token system in `app/globals.css` **mirrors the Figma variable collection**,
 in two layers:
 
@@ -41,23 +43,23 @@ in two layers:
    `/` becomes `-` in code, so the utility for a token is its Figma path with
    slashes swapped:
 
-   | Figma variable                       | Utility                              |
-   | ------------------------------------ | ------------------------------------ |
-   | `content/primary`                    | `text-content-primary`               |
-   | `content/secondary`                  | `text-content-secondary`             |
-   | `content/tertiary`                   | `text-content-tertiary`              |
-   | `content/brand`                      | `text-content-brand`                 |
-   | `content/negative`                   | `text-content-negative`              |
-   | `content/inverse-primary`            | `text-content-inverse-primary`       |
-   | `background/primary`                 | `bg-background-primary`              |
-   | `background/secondary`               | `bg-background-secondary`            |
-   | `background/brand`                   | `bg-background-brand`               |
-   | `background/pressed/primary-button`  | `bg-background-pressed-primary-button` |
-   | `background/pressed/secondary-button`| `bg-background-pressed-secondary-button` |
-   | `border/primary`                     | `border-border-primary`             |
-   | `border/selected`                    | `border-border-selected`            |
-   | `border/brand`                       | `border-border-brand`               |
-   | `border/negative`                    | `border-border-negative`            |
+   | Figma variable                        | Utility                                  |
+   | ------------------------------------- | ---------------------------------------- |
+   | `content/primary`                     | `text-content-primary`                   |
+   | `content/secondary`                   | `text-content-secondary`                 |
+   | `content/tertiary`                    | `text-content-tertiary`                  |
+   | `content/brand`                       | `text-content-brand`                     |
+   | `content/negative`                    | `text-content-negative`                  |
+   | `content/inverse-primary`             | `text-content-inverse-primary`           |
+   | `background/primary`                  | `bg-background-primary`                  |
+   | `background/secondary`                | `bg-background-secondary`                |
+   | `background/brand`                    | `bg-background-brand`                    |
+   | `background/pressed/primary-button`   | `bg-background-pressed-primary-button`   |
+   | `background/pressed/secondary-button` | `bg-background-pressed-secondary-button` |
+   | `border/primary`                      | `border-border-primary`                  |
+   | `border/selected`                     | `border-border-selected`                 |
+   | `border/brand`                        | `border-border-brand`                    |
+   | `border/negative`                     | `border-border-negative`                 |
 
    (Plus the `light/*`, `warning`, `postive`, `inverse`, `inactive`, `overlay`
    variants — see `globals.css` for the full list.)
@@ -72,25 +74,31 @@ backdrop in `app/layout.js` and the dev-only debug panel still use Tailwind's
 > file, kept intentionally so code and design tokens line up 1:1.
 
 ### Typography scale
+
 A custom scale (`text-xss` → `text-display-1`) with paired line-heights lives in
 the `@theme` block of `app/globals.css`.
 
 ### Layout
+
 `app/layout.js` centers a `max-w-[400px]` mobile frame on a neutral backdrop —
 the standard canvas for these prototypes.
 
 ### Debug panel
+
 `app/components/DebugNavigationSidebar.js` renders a floating panel (desktop
 only) with two tabs:
+
 - **pages** — jump between screens. Register routes in the `debugPages` array.
 - **flags** — toggle scenarios. Define them in `app/state/debugFlags.js`; each
   flag persists to `localStorage`. Read one anywhere with
   `useAtomValue(debugFlagAtoms.yourFlag)`.
 
 ## Reference page
+
 `app/page.js` ships as a living style guide (type scale, color swatches, button).
 Replace it with your first screen.
 
 ## Conventions
+
 - `@/*` path alias points at the project root (see `jsconfig.json`).
 - This Next.js version has breaking changes vs. older releases — see `AGENTS.md`.

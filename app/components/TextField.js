@@ -9,6 +9,7 @@ import { useId, useRef, useState } from "react";
  *
  * Controlled: pass `value` and `onChange(nextValue)`.
  * Pass `error` (a string) to switch into the invalid state.
+ * Pass `prefix` (e.g. "+91") to show fixed leading text once the label floats.
  *
  * The label floats up when the field is focused or has a value. Extra props
  * (type, inputMode, maxLength, placeholder, transform, …) pass through to the
@@ -20,6 +21,7 @@ export default function TextField({
   value,
   onChange,
   error = "",
+  prefix,
   className = "",
   ...inputProps
 }) {
@@ -66,21 +68,33 @@ export default function TextField({
         >
           {label}
         </motion.label>
-        <Input
-          ref={inputRef}
-          id={fieldId}
-          value={value}
-          onValueChange={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          aria-label={label}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? `${fieldId}-error` : undefined}
-          className={`w-full bg-transparent text-[16px] leading-6 text-content-primary outline-none transition-opacity duration-150 ${
+        <div
+          className={`flex items-center transition-opacity duration-150 ${
             active ? "h-6 opacity-100" : "h-0 opacity-0"
           }`}
-          {...inputProps}
-        />
+        >
+          {prefix && (
+            <span
+              aria-hidden="true"
+              className="mr-2 shrink-0 text-[16px] leading-6 text-content-primary"
+            >
+              {prefix}
+            </span>
+          )}
+          <Input
+            ref={inputRef}
+            id={fieldId}
+            value={value}
+            onValueChange={onChange}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            aria-label={label}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? `${fieldId}-error` : undefined}
+            className="h-full w-full min-w-0 bg-transparent text-[16px] leading-6 text-content-primary outline-none"
+            {...inputProps}
+          />
+        </div>
       </motion.div>
       {invalid && (
         <motion.p
