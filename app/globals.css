@@ -178,6 +178,40 @@
 }
 
 @theme {
+  /* Motion — idle hints (SlideToAccept). Use with motion-safe: */
+  --animate-nudge: nudge 2.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+
+  @keyframes nudge {
+    0%,
+    55%,
+    100% {
+      transform: translateX(0);
+    }
+    65% {
+      transform: translateX(14px);
+    }
+    75% {
+      transform: translateX(0);
+    }
+    83% {
+      transform: translateX(6px);
+    }
+    91% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    45% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
   /* Typography scale */
   --text-xss: 12px;
   --text-xss--line-height: 24px;

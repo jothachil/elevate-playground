@@ -44,6 +44,12 @@ const lufga = localFont({
   variable: "--font-lufga",
 });
 
+// viewport-fit=cover lets screens pad for the iOS home indicator with
+// env(safe-area-inset-bottom).
+export const viewport = {
+  viewportFit: "cover",
+};
+
 export const metadata = {
   title: "Prototype",
   description: "A new prototype",

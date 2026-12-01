@@ -13,6 +13,7 @@ handling, and focus management for free. Our job is styling + design tokens on
 top of it.
 
 Before building any component:
+
 1. Check the list below for a matching Base UI primitive.
 2. Read its docs at `https://base-ui.com/react/components/<slug>.md` (the `.md`
    variant is the LLM-friendly version — e.g. `.../components/select.md`).
@@ -45,18 +46,18 @@ Toggle Group · Toolbar · Tooltip
 
 Already wired up in `app/components/`:
 
-| File                       | Base UI primitive(s)        |
-| -------------------------- | --------------------------- |
-| `Button.js`                | Button                      |
-| `Checkbox.js`              | Checkbox                    |
-| `TextField.js`             | Input (+ framer-motion)     |
-| `OTPField.js`              | OTP Field                   |
-| `RadioField.js`            | Radio + Radio Group         |
-| `TabsField.js`             | Tabs                        |
-| `Toast.js`                 | Toast (createToastManager)  |
-| `BottomSheet.js`           | Drawer (swipeDirection down) |
-| `DebugNavigationSidebar.js`| Tabs + Switch               |
-| `NavBar.js`                | none — plain layout bar (uses `next/navigation`) |
+| File                        | Base UI primitive(s)                             |
+| --------------------------- | ------------------------------------------------ |
+| `Button.js`                 | Button                                           |
+| `Checkbox.js`               | Checkbox                                         |
+| `TextField.js`              | Input (+ framer-motion)                          |
+| `OTPField.js`               | OTP Field                                        |
+| `RadioField.js`             | Radio + Radio Group                              |
+| `TabsField.js`              | Tabs                                             |
+| `Toast.js`                  | Toast (createToastManager)                       |
+| `BottomSheet.js`            | Drawer (swipeDirection down)                     |
+| `DebugNavigationSidebar.js` | Tabs + Switch                                    |
+| `NavBar.js`                 | none — plain layout bar (uses `next/navigation`) |
 
 # Styling conventions
 
@@ -80,7 +81,7 @@ Already wired up in `app/components/`:
 - **`cursor-pointer` on every interactive element** (buttons, tabs, switches,
   the checkbox/radio controls), plus `disabled:cursor-not-allowed` where it can
   be disabled. Links get the pointer cursor for free.
-- **Accessibility:** label every field. For OTP, Base UI uses the *first* input
+- **Accessibility:** label every field. For OTP, Base UI uses the _first_ input
   as the field's labelable control, so attach a (sr-only) `<label htmlFor>` to
   it rather than per-input `aria-label`. Keep focus-visible rings.
 
