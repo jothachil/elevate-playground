@@ -20,9 +20,10 @@ export default function PrivacyReview() {
 
   const page = Math.min(position, total - 1);
   const section = privacyPolicySections[page];
+  const complete = accepted || position >= total;
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <NavBar title="Privacy policy" backHref="/onboarding" />
 
       {/* Preview — one section of the policy per slider position. */}
@@ -37,7 +38,7 @@ export default function PrivacyReview() {
             <span
               key={s.id}
               className={`h-1 flex-1 rounded-full transition-colors ${
-                accepted || position >= total
+                complete
                   ? "bg-background-postive"
                   : i <= page
                     ? "bg-background-brand"
@@ -58,17 +59,17 @@ export default function PrivacyReview() {
               <p className="text-xss/4 font-semibold text-content-brand tabular-nums">
                 Section {page + 1} of {total}
               </p>
-              <h2 className="text-[20px] leading-7 font-bold text-content-primary">
+              <h2 className="text-lg/6 font-bold text-content-primary">
                 {section.title}
               </h2>
             </header>
-            <PolicyBody section={section} />
+            <PolicyBody section={section} size="sm" />
           </motion.article>
         </PolicyScroll>
       </section>
 
       {/* Slider */}
-      <div className="flex flex-col gap-3 border-t border-border-primary px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-3 border-t border-border-primary px-4 pt-4 pb-[max(1rem,var(--safe-bottom))]">
         <SlideToAccept
           steps={total}
           value={position}

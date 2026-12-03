@@ -25,7 +25,7 @@ export default function PrivacyReviewStrip() {
   const { page, section, atEnd, accepted, direction, position } = review;
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <NavBar title="Privacy policy" backHref="/onboarding" />
 
       {/* Paper preview */}

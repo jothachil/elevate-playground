@@ -19,6 +19,10 @@ const debugPages = [
     path: "/onboarding",
   },
   {
+    id: "onboarding-slide",
+    path: "/onboarding/slide",
+  },
+  {
     id: "privacy",
     path: "/privacy-review",
   },
@@ -33,6 +37,14 @@ const debugPages = [
   {
     id: "privacy-strip",
     path: "/privacy-review/strip",
+  },
+  {
+    id: "privacy-window",
+    path: "/privacy-review/window",
+  },
+  {
+    id: "privacy-docs",
+    path: "/privacy-review/documents",
   },
 ];
 

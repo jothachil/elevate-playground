@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast } from "@base-ui/react/toast";
+import { usePortalContainer } from "./PhoneFrame";
 
 /**
  * Snackbar-style toasts (dark pill, white text, optional leading icon + action).
@@ -84,10 +85,11 @@ function ToastList() {
 }
 
 export function ToastProvider({ children }) {
+  const container = usePortalContainer();
   return (
     <Toast.Provider toastManager={toast}>
       {children}
-      <Toast.Portal>
+      <Toast.Portal container={container}>
         <Toast.Viewport className="fixed bottom-4 left-1/2 z-[60] flex w-[368px] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col-reverse gap-2">
           <ToastList />
         </Toast.Viewport>

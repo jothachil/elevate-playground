@@ -39,7 +39,7 @@ export default function PrivacyReviewDeck() {
     .map((section, depth) => ({ section, depth, index: page + depth }));
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <NavBar title="Privacy policy" backHref="/onboarding" />
 
       <div className="flex flex-col gap-1 px-4 pt-5">
