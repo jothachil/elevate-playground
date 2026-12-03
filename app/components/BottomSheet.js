@@ -1,6 +1,7 @@
 "use client";
 
 import { Drawer } from "@base-ui/react/drawer";
+import { usePortalContainer } from "./PhoneFrame";
 
 /**
  * Bottom sheet — a drawer pinned to the bottom that swipes down to dismiss.
@@ -25,10 +26,11 @@ export default function BottomSheet({
   titleHidden = false,
   children,
 }) {
+  const container = usePortalContainer();
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="down">
       {trigger && <Drawer.Trigger render={trigger} />}
-      <Drawer.Portal>
+      <Drawer.Portal container={container}>
         <Drawer.Backdrop className="fixed inset-0 z-50 bg-background-overlay transition-opacity duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
           <Drawer.Popup className="flex w-full max-w-[400px] flex-col outline-none [transform:translateY(var(--drawer-swipe-movement-y))] transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)] data-swiping:select-none data-swiping:duration-0">

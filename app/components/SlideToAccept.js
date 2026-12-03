@@ -33,6 +33,10 @@ export default function SlideToAccept({
   getStepLabel = (page) => `Page ${page + 1} of ${steps}`,
   ariaLabel = "Slide to review and accept",
   className = "",
+  // 'raised' gives a white pill, for use on a grey (background/secondary) page.
+  surface = "default",
+  // Locks the slider (e.g. until a form is valid). Accepted also locks it.
+  disabled = false,
 }) {
   const atEnd = value >= steps;
   // Mid-slide the thumb would run over a centred label, so the label only
@@ -44,7 +48,8 @@ export default function SlideToAccept({
   // first slide. Base UI positions the thumb with the `translate` property,
   // so the nudge animates `transform` and the two compose.
   const [touched, setTouched] = useState(false);
-  const hinting = !touched && value === 0 && !accepted;
+  const locked = disabled && !accepted;
+  const hinting = !touched && value === 0 && !accepted && !locked;
 
   let text = label;
   if (accepted) text = acceptedLabel;
@@ -58,7 +63,7 @@ export default function SlideToAccept({
       step={1}
       largeStep={1}
       thumbAlignment="edge"
-      disabled={accepted}
+      disabled={accepted || disabled}
       onValueChange={(next, details) => {
         // A tap on the track shouldn't accept: stop it one page short.
         const clamped =
@@ -73,7 +78,11 @@ export default function SlideToAccept({
         if (next >= steps && details.reason !== "track-press") onAccept?.();
       }}
       className={`group rounded-full p-1 transition-colors ${
-        accepted ? "bg-background-light-postive" : "bg-background-secondary"
+        accepted
+          ? "bg-background-light-postive"
+          : surface === "raised"
+            ? "bg-background-primary shadow-sm"
+            : "bg-background-secondary"
       } ${className}`}
     >
       <Slider.Control className="relative flex h-14 w-full touch-none items-center select-none">
@@ -94,7 +103,9 @@ export default function SlideToAccept({
             } ${
               hinting
                 ? "motion-safe:animate-shimmer motion-safe:bg-linear-to-r motion-safe:from-content-primary motion-safe:via-content-inactive motion-safe:to-content-primary motion-safe:bg-size-[200%_100%] motion-safe:bg-clip-text motion-safe:text-transparent text-content-primary"
-                : "text-content-primary"
+                : locked
+                  ? "text-content-secondary"
+                  : "text-content-primary"
             }`}
           >
             {text}
@@ -111,7 +122,9 @@ export default function SlideToAccept({
               // so the user sees that letting go here accepts.
               accepted || atEnd
                 ? "bg-background-postive"
-                : "bg-background-brand shadow-sm data-dragging:bg-background-pressed-primary-button"
+                : locked
+                  ? "bg-content-tertiary"
+                  : "bg-background-brand shadow-sm data-dragging:bg-background-pressed-primary-button"
             }`}
           >
             {accepted || atEnd ? (

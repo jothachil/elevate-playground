@@ -46,18 +46,19 @@ Toggle Group · Toolbar · Tooltip
 
 Already wired up in `app/components/`:
 
-| File                        | Base UI primitive(s)                             |
-| --------------------------- | ------------------------------------------------ |
-| `Button.js`                 | Button                                           |
-| `Checkbox.js`               | Checkbox                                         |
-| `TextField.js`              | Input (+ framer-motion)                          |
-| `OTPField.js`               | OTP Field                                        |
-| `RadioField.js`             | Radio + Radio Group                              |
-| `TabsField.js`              | Tabs                                             |
-| `Toast.js`                  | Toast (createToastManager)                       |
-| `BottomSheet.js`            | Drawer (swipeDirection down)                     |
-| `DebugNavigationSidebar.js` | Tabs + Switch                                    |
-| `NavBar.js`                 | none — plain layout bar (uses `next/navigation`) |
+| File                        | Base UI primitive(s)                                  |
+| --------------------------- | ----------------------------------------------------- |
+| `Button.js`                 | Button                                                |
+| `Checkbox.js`               | Checkbox                                              |
+| `TextField.js`              | Input (+ framer-motion)                               |
+| `OTPField.js`               | OTP Field                                             |
+| `RadioField.js`             | Radio + Radio Group                                   |
+| `TabsField.js`              | Tabs                                                  |
+| `Toast.js`                  | Toast (createToastManager)                            |
+| `BottomSheet.js`            | Drawer (swipeDirection down)                          |
+| `DebugNavigationSidebar.js` | Tabs + Switch                                         |
+| `NavBar.js`                 | none — plain layout bar (uses `next/navigation`)      |
+| `PhoneFrame.js`             | none — dev-only device frame (mounted in `layout.js`) |
 
 # Styling conventions
 
@@ -66,8 +67,13 @@ Already wired up in `app/components/`:
   `text-content-primary`, `bg-background-brand`, `border-border-primary`, …) —
   never raw `zinc-*` or hex. Primitive ramps (`--grey-*`, `--cerise-pink-*`, …)
   are referenced by tokens, not used directly. **Exception:** dev-only
-  scaffolding (`DebugNavigationSidebar.js`, the frame backdrop in `layout.js`)
+  scaffolding (`DebugNavigationSidebar.js`, `PhoneFrame.js`)
   intentionally uses `zinc-*` since it isn't product UI.
+- **Popups portal into the phone frame.** Any Base UI `*.Portal` (Toast,
+  Drawer, Dialog, Popover, …) must pass `container={usePortalContainer()}`
+  (from `PhoneFrame.js`) so it opens inside the device screen. Screens fill
+  the frame with `flex-1 min-h-0` (never `h-dvh`), and pad the bottom with
+  `var(--safe-bottom)` (never `env(safe-area-inset-bottom)` directly).
 - **State styling comes from Base UI `data-*` attributes**, not JS props: e.g.
   `data-active:` (Tabs), `group-data-checked:` / `group-data-disabled:` /
   `group-data-focused:` (Checkbox/Radio), `data-starting-style:` /

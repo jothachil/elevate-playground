@@ -1,15 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import Button from "../components/Button";
 import Checkbox from "../components/Checkbox";
 import TextField from "../components/TextField";
-
-const legalLinkClass =
-  "text-content-brand underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-border-selected";
 
 export default function OnboardingMobile() {
   const router = useRouter();
@@ -72,20 +68,6 @@ export default function OnboardingMobile() {
       </div>
 
       <div className="mt-auto flex flex-col gap-3 p-4">
-        <p className="text-center text-[12px] leading-4 text-content-secondary">
-          By continuing, I agree to{" "}
-          <Link href="/privacy-review" className={legalLinkClass}>
-            Privacy Policy
-          </Link>
-          ,{" "}
-          <Link href="#" className={legalLinkClass}>
-            T&amp;C
-          </Link>{" "}
-          and{" "}
-          <Link href="#" className={legalLinkClass}>
-            Equifax Credit Information
-          </Link>
-        </p>
         <Button
           disabled={!isValid}
           onClick={() => router.push("/privacy-review")}

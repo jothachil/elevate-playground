@@ -10,16 +10,26 @@ import { useRouter } from "next/navigation";
  *   <NavBar title="Short Title" backHref="/somewhere" />
  *
  * Pass `backHref` to navigate to a specific route, or omit it to go back in
- * history. Sticks to the top of the mobile frame.
+ * history. Omit `title` for a back-only bar (no divider) when the screen has
+ * its own heading. Pass `background` (a bg-* class) to match a tinted page.
+ * Sticks to the top of the mobile frame.
  */
-export default function NavBar({ title, backHref }) {
+export default function NavBar({
+  title,
+  backHref,
+  background = "bg-background-primary",
+}) {
   const router = useRouter();
 
   const backClassName =
-    "-m-2 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected";
+    "-m-2 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected";
 
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-border-primary bg-background-primary px-5 py-4">
+    <header
+      className={`sticky top-0 z-10 flex items-center gap-4 ${background} px-5 py-4 ${
+        title ? "border-b border-border-primary" : ""
+      }`}
+    >
       {backHref ? (
         <Link href={backHref} aria-label="Back" className={backClassName}>
           <IconArrowLeft size={24} stroke={2} />
@@ -34,9 +44,11 @@ export default function NavBar({ title, backHref }) {
           <IconArrowLeft size={24} stroke={2} />
         </button>
       )}
-      <h1 className="text-[18px] leading-6 font-bold text-content-primary">
-        {title}
-      </h1>
+      {title && (
+        <h1 className="text-[18px] leading-6 font-bold text-content-primary">
+          {title}
+        </h1>
+      )}
     </header>
   );
 }

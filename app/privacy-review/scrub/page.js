@@ -20,7 +20,7 @@ export default function PrivacyReviewScrub() {
   else if (atEnd) hint = "Release to accept";
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <NavBar title="Privacy policy" backHref="/onboarding" />
 
       {/* Reading view */}

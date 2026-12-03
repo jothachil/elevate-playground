@@ -231,6 +231,12 @@
   --text-display-1--line-height: 1.2;
 }
 
+:root {
+  /* Bottom safe area. The real inset on devices; the dev phone frame sets
+     it to the iPhone home-indicator inset (see PhoneFrame.js). */
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
 body {
   background: var(--background-primary);
   color: var(--content-primary);

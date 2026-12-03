@@ -74,7 +74,8 @@ export function usePolicyReview() {
 }
 
 export function PolicyBlock({ block, size = "md" }) {
-  const text = size === "sm" ? "text-xss/4" : "text-xs/5";
+  // sm: compact legal reading size (13/20) for long policy text.
+  const text = size === "sm" ? "text-[13px] leading-5" : "text-xs/5";
 
   if (typeof block === "string") {
     return <p className={`${text} text-content-primary/80`}>{block}</p>;
