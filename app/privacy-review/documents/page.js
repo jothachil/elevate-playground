@@ -3,6 +3,8 @@
 import { Accordion } from "@base-ui/react/accordion";
 import { Button as BaseButton } from "@base-ui/react/button";
 import {
+  IconArrowsMaximize,
+  IconCheck,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
@@ -11,14 +13,17 @@ import {
   IconFileText,
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import SlideToAccept from "../../components/SlideToAccept";
 import { toast } from "../../components/Toast";
-import { kfsSections } from "../../content/kfs";
-import { mitcSections } from "../../content/mitcPlaceholder";
+import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
 import { PolicyBody, PolicyScroll } from "../shared";
+
+// pdf.js needs the browser, so the viewer skips server rendering.
+const PdfPageView = dynamic(() => import("../PdfPageView"), { ssr: false });
 
 // Variant F — document checklist. Each legal document is an accordion card
 // with a status badge. Opening one shows a compact preview with page
@@ -28,16 +33,18 @@ import { PolicyBody, PolicyScroll } from "../shared";
 const documents = [
   {
     id: "kfs",
-    title: "Key facts statement",
+    title: "KFS",
+    subtitle: "Key facts statement",
     icon: IconFileInvoice,
-    sections: kfsSections,
+    // Rendered as the actual PDF, a page per slider step.
+    pdf: "/pdf/kfs-document.pdf",
   },
   {
     id: "mitc",
     title: "MITC",
+    subtitle: "Most important terms & conditions",
     icon: IconFileText,
-    sections: mitcSections,
-    placeholder: true,
+    pdf: "/pdf/mitc.pdf",
   },
 ];
 
@@ -67,12 +74,21 @@ export default function DocumentsReview() {
     Object.fromEntries(documents.map((d) => [d.id, { pos: 0, page: 0 }])),
   );
   const [reviewed, setReviewed] = useState({});
+  // Page counts for PDF documents, known once each PDF loads.
+  const [pdfPages, setPdfPages] = useState({});
+  // Document open in the full-screen reader, if any.
+  const [expanded, setExpanded] = useState(null);
+  const expandedDoc = documents.find((d) => d.id === expanded);
 
   const reviewedCount = documents.filter((d) => reviewed[d.id]).length;
   const allReviewed = reviewedCount === documents.length;
 
   const update = (id, next) =>
     setProgress((p) => ({ ...p, [id]: { ...p[id], ...next } }));
+
+  // Move a document to a page. Before it's reviewed, the slider follows.
+  const goTo = (id, p) =>
+    update(id, reviewed[id] ? { page: p } : { page: p, pos: p });
 
   const accept = (doc) => {
     setReviewed((r) => ({ ...r, [doc.id]: true }));
@@ -87,18 +103,13 @@ export default function DocumentsReview() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background-secondary">
-      <NavBar backHref="/onboarding" background="bg-background-secondary" />
+      <NavBar
+        title="Review our documents"
+        backHref="/onboarding"
+        background="bg-background-secondary"
+      />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4">
-        <header className="flex flex-col gap-1 px-1">
-          <h1 className="text-[20px] leading-7 font-bold text-content-primary">
-            Review our documents
-          </h1>
-          <p className="text-xs/5 text-content-secondary">
-            Read and accept each one to continue.
-          </p>
-        </header>
-
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4">
         <Accordion.Root
           value={open}
           onValueChange={setOpen}
@@ -106,17 +117,19 @@ export default function DocumentsReview() {
           className="flex flex-col gap-3"
         >
           {documents.map((doc) => {
-            const N = doc.sections.length;
+            const isPdf = Boolean(doc.pdf);
+            const N = isPdf ? (pdfPages[doc.id] ?? 0) : doc.sections.length;
+            const unit = isPdf ? "page" : "section";
             const done = Boolean(reviewed[doc.id]);
             const { pos, page } = progress[doc.id];
-            const section = doc.sections[page];
+            const section = isPdf ? null : doc.sections[page];
             const Icon = doc.icon;
 
             return (
               <Accordion.Item
                 key={doc.id}
                 value={doc.id}
-                className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary shadow-sm"
+                className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
               >
                 <Accordion.Header render={(props) => <h2 {...props} />}>
                   <Accordion.Trigger className="group flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-selected">
@@ -127,14 +140,23 @@ export default function DocumentsReview() {
                           : "bg-background-light-brand text-content-brand"
                       }`}
                     >
-                      <Icon size={20} stroke={2} aria-hidden="true" />
+                      {done ? (
+                        <IconCheck size={20} stroke={2.5} aria-hidden="true" />
+                      ) : (
+                        <Icon size={20} stroke={2} aria-hidden="true" />
+                      )}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-sm/6 font-bold text-content-primary">
                         {doc.title}
                       </span>
                       <span className="text-xss/4 text-content-secondary">
-                        {N} sections
+                        {doc.subtitle ??
+                          (isPdf
+                            ? N
+                              ? `${N} pages · PDF`
+                              : "PDF"
+                            : `${N} sections`)}
                         {doc.placeholder ? " · placeholder text" : ""}
                       </span>
                     </span>
@@ -151,64 +173,93 @@ export default function DocumentsReview() {
                 <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
                   <div className="flex flex-col gap-4 px-4 pb-4">
                     {/* Preview with page controls */}
-                    <div className="relative h-72 overflow-hidden rounded-xl border border-border-primary">
-                      <PolicyScroll
-                        key={`${doc.id}-${section.id}`}
-                        className="h-full"
-                      >
-                        <motion.article
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: 0.15 }}
-                          className="flex flex-col gap-2 p-4 pb-16"
+                    <div
+                      className={`relative overflow-hidden rounded-xl border border-border-primary ${
+                        isPdf ? "h-64" : "h-72"
+                      }`}
+                    >
+                      {isPdf ? (
+                        <PdfPageView
+                          file={doc.pdf}
+                          page={page}
+                          title={doc.title}
+                          onLoad={(n) =>
+                            setPdfPages((c) => ({ ...c, [doc.id]: n }))
+                          }
+                        />
+                      ) : (
+                        <PolicyScroll
+                          key={`${doc.id}-${section.id}`}
+                          className="h-full"
                         >
-                          <p className="text-xss/4 font-semibold text-content-brand">
-                            Section {page + 1} of {N}
-                          </p>
-                          <h3 className="text-xs/5 font-bold text-content-primary">
-                            {section.title}
-                          </h3>
-                          <PolicyBody section={section} size="sm" />
-                        </motion.article>
-                      </PolicyScroll>
+                          <motion.article
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.15 }}
+                            className="flex flex-col gap-2 p-4 pb-16"
+                          >
+                            <p className="text-xss/4 font-semibold text-content-brand">
+                              Section {page + 1} of {N}
+                            </p>
+                            <h3 className="text-xs/5 font-bold text-content-primary">
+                              {section.title}
+                            </h3>
+                            <PolicyBody section={section} size="sm" />
+                          </motion.article>
+                        </PolicyScroll>
+                      )}
 
-                      <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-2">
-                        <BaseButton
-                          aria-label="Previous section"
-                          disabled={page === 0}
-                          onClick={() => {
-                            const p = page - 1;
-                            update(
-                              doc.id,
-                              done ? { page: p } : { page: p, pos: p },
-                            );
-                          }}
-                          className={pagerButton}
-                        >
-                          <IconChevronLeft size={18} stroke={2} />
-                        </BaseButton>
-                        <span className="rounded-full border border-border-primary bg-background-primary px-3 py-1.5 text-xss/4 font-semibold text-content-primary tabular-nums shadow-sm">
-                          {page + 1}/{N}
-                        </span>
-                        <BaseButton
-                          aria-label="Next section"
-                          disabled={page >= N - 1}
-                          onClick={() => {
-                            const p = page + 1;
-                            update(
-                              doc.id,
-                              done ? { page: p } : { page: p, pos: p },
-                            );
-                          }}
-                          className={pagerButton}
-                        >
-                          <IconChevronRight size={18} stroke={2} />
-                        </BaseButton>
+                      <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-between gap-2 px-3">
+                        <div className="flex items-center gap-2">
+                          <BaseButton
+                            aria-label={`Previous ${unit}`}
+                            disabled={page === 0 || N === 0}
+                            onClick={() => goTo(doc.id, page - 1)}
+                            className={pagerButton}
+                          >
+                            <IconChevronLeft size={18} stroke={2} />
+                          </BaseButton>
+                          <span className="rounded-full border border-border-primary bg-background-primary px-3 py-1.5 text-xss/4 font-semibold text-content-primary tabular-nums shadow-sm">
+                            {N ? `${page + 1}/${N}` : "–"}
+                          </span>
+                          <BaseButton
+                            aria-label={`Next ${unit}`}
+                            disabled={page >= N - 1}
+                            onClick={() => goTo(doc.id, page + 1)}
+                            className={pagerButton}
+                          >
+                            <IconChevronRight size={18} stroke={2} />
+                          </BaseButton>
+                        </div>
+                        <div className="flex justify-end gap-1.5">
+                          {isPdf && (
+                            <>
+                              <DownloadButton
+                                href={doc.pdf}
+                                title={doc.title}
+                                className={`${pagerButton} size-8`}
+                              />
+                              <BaseButton
+                                aria-label={`Expand ${doc.title} to full screen`}
+                                disabled={N === 0}
+                                onClick={() => setExpanded(doc.id)}
+                                className={`${pagerButton} size-8`}
+                              >
+                                <IconArrowsMaximize
+                                  size={16}
+                                  stroke={2}
+                                  aria-hidden="true"
+                                />
+                              </BaseButton>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
 
                     <SlideToAccept
-                      steps={N}
+                      steps={Math.max(N, 1)}
+                      disabled={N === 0}
                       value={done ? N : pos}
                       onValueChange={(v) =>
                         update(doc.id, { pos: v, page: Math.min(v, N - 1) })
@@ -217,7 +268,9 @@ export default function DocumentsReview() {
                       onAccept={() => accept(doc)}
                       label="Slide to accept"
                       acceptedLabel="Reviewed"
-                      getStepLabel={(p) => `Section ${p + 1} of ${N}`}
+                      getStepLabel={(p) =>
+                        `${isPdf ? "Page" : "Section"} ${p + 1} of ${N}`
+                      }
                       ariaLabel={`Slide to review and accept the ${doc.title}`}
                     />
                   </div>
@@ -230,10 +283,22 @@ export default function DocumentsReview() {
 
       <div className="flex flex-col gap-3 border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
         <p className="text-center text-xss/4 text-content-secondary">
-          {reviewedCount} of {documents.length} documents reviewed
+          {allReviewed
+            ? "All documents reviewed"
+            : `Read and accept each one to continue · ${reviewedCount} of ${documents.length} done`}
         </p>
         <Button disabled={!allReviewed}>Continue</Button>
       </div>
+
+      <DocumentFullscreen
+        open={Boolean(expandedDoc)}
+        onOpenChange={(o) => !o && setExpanded(null)}
+        file={expandedDoc?.pdf}
+        title={expandedDoc?.title}
+        page={expandedDoc ? progress[expandedDoc.id].page : 0}
+        pages={expandedDoc ? pdfPages[expandedDoc.id] : 0}
+        onPageChange={(p) => goTo(expandedDoc.id, p)}
+      />
     </div>
   );
 }

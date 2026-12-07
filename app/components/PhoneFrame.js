@@ -68,7 +68,7 @@ export default function PhoneFrame({ children }) {
       {/* Bezel */}
       <div className="relative w-full md:w-auto md:rounded-[40px] md:bg-zinc-950 md:p-1 md:shadow-2xl md:ring-1 md:ring-zinc-700">
         {/* Screen */}
-        <div className="relative flex h-dvh w-full transform-gpu flex-col overflow-hidden bg-white md:h-[min(844px,calc(100dvh-4.5rem))] md:w-[390px] md:rounded-[36px] md:[--safe-bottom:34px]">
+        <div className="relative flex h-dvh w-full transform-gpu flex-col overflow-hidden bg-white md:h-[min(844px,calc(100dvh-4.5rem))] md:w-[390px] md:rounded-[36px] md:[--safe-bottom:34px] md:[--safe-top:54px]">
           {/* Dynamic island */}
           <div
             aria-hidden="true"

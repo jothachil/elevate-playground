@@ -235,6 +235,8 @@
   /* Bottom safe area. The real inset on devices; the dev phone frame sets
      it to the iPhone home-indicator inset (see PhoneFrame.js). */
   --safe-bottom: env(safe-area-inset-bottom);
+  /* Top safe area, for full-screen overlays that cover the status bar. */
+  --safe-top: env(safe-area-inset-top);
 }
 
 body {
