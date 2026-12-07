@@ -18,7 +18,6 @@ import { useState } from "react";
 import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import SlideToAccept from "../../components/SlideToAccept";
-import { toast } from "../../components/Toast";
 import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
 import { PolicyBody, PolicyScroll } from "../shared";
 
@@ -92,10 +91,6 @@ export default function DocumentsReview() {
 
   const accept = (doc) => {
     setReviewed((r) => ({ ...r, [doc.id]: true }));
-    toast.add({
-      title: `${doc.title} accepted`,
-      data: { icon: IconCircleCheckFilled },
-    });
     // Let the green state register, then move on to the next document.
     const next = documents.find((d) => d.id !== doc.id && !reviewed[d.id]);
     setTimeout(() => setOpen(next ? [next.id] : []), 600);
