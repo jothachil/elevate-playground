@@ -12,12 +12,14 @@ import { useRouter } from "next/navigation";
  * Pass `backHref` to navigate to a specific route, or omit it to go back in
  * history. Omit `title` for a back-only bar (no divider) when the screen has
  * its own heading. Pass `background` (a bg-* class) to match a tinted page.
+ * Pass `action` to put a control (e.g. an icon button) at the right end.
  * Sticks to the top of the mobile frame.
  */
 export default function NavBar({
   title,
   backHref,
   background = "bg-background-primary",
+  action,
 }) {
   const router = useRouter();
 
@@ -48,6 +50,9 @@ export default function NavBar({
         <h1 className="text-[18px] leading-6 font-bold text-content-primary">
           {title}
         </h1>
+      )}
+      {action && (
+        <div className="ml-auto flex shrink-0 items-center">{action}</div>
       )}
     </header>
   );

@@ -15,6 +15,52 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 // grey backdrop with space either side; above 1 it zooms in and pans.
 const DEFAULT_ZOOM = 0.88;
 
+// Placeholder text lines on the skeleton page: [width, gap-after] in %.
+const skeletonLines = [
+  ["w-2/5", "mb-4"],
+  ["w-full", ""],
+  ["w-11/12", ""],
+  ["w-4/5", "mb-4"],
+  ["w-full", ""],
+  ["w-full", ""],
+  ["w-3/5", "mb-4"],
+  ["w-11/12", ""],
+  ["w-full", ""],
+  ["w-2/3", ""],
+];
+
+/**
+ * Loading state: a blank page shaped like the real one (A4, same zoom) on
+ * the grey backdrop, with pulsing text lines, so the layout doesn't jump
+ * when the PDF arrives.
+ */
+function PageSkeleton({ zoom, title, pageWidth }) {
+  return (
+    <div
+      role="status"
+      className="flex h-full justify-center overflow-hidden bg-background-secondary"
+    >
+      <span className="sr-only">Loading {title ?? "document"}…</span>
+      <div
+        aria-hidden="true"
+        style={{
+          width: pageWidth ?? `${Math.min(zoom, 1) * 100}%`,
+        }}
+        className="flex aspect-[1/1.414] shrink-0 flex-col gap-2 self-start bg-background-primary px-[8%] py-[10%] shadow-sm"
+      >
+        {skeletonLines.map(([w, gap], i) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder
+            key={i}
+            style={{ animationDelay: `${i * 80}ms` }}
+            className={`h-2 rounded-full bg-background-secondary motion-safe:animate-pulse ${w} ${gap}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const scrollbar =
   "m-1 flex justify-center rounded-full opacity-0 transition-opacity data-hovering:opacity-100 data-scrolling:opacity-100 data-[orientation=vertical]:w-1 data-[orientation=horizontal]:h-1";
 
@@ -29,6 +75,8 @@ const scrollbar =
  *   <PdfPageView file="/pdf/kfs.pdf" page={0} onLoad={(n) => setPages(n)} />
  *
  * `page` is 0-based. `onLoad` receives the page count once the PDF loads.
+ * `delay` (ms) holds the skeleton before fetching, to show the slow-network
+ * loading state in the prototype (local PDFs otherwise load instantly).
  */
 export default function PdfPageView({
   file,
@@ -36,10 +84,18 @@ export default function PdfPageView({
   onLoad,
   title,
   zoom = DEFAULT_ZOOM,
+  delay = 0,
 }) {
   const wrapRef = useRef(null);
   const viewportRef = useRef(null);
   const [width, setWidth] = useState(0);
+  const [started, setStarted] = useState(delay === 0);
+
+  useEffect(() => {
+    if (started) return;
+    const t = setTimeout(() => setStarted(true), delay);
+    return () => clearTimeout(t);
+  }, [started, delay]);
 
   // Open each page centred horizontally, since the zoom crops both sides.
   const centre = () => {
@@ -58,63 +114,71 @@ export default function PdfPageView({
     return () => ro.disconnect();
   }, []);
 
-  const loading = (
-    <div className="flex h-full items-center justify-center">
-      <span className="size-6 animate-spin rounded-full border-2 border-border-primary border-t-content-brand" />
-    </div>
-  );
+  const loading = <PageSkeleton zoom={zoom} title={title} />;
 
   return (
     <div ref={wrapRef} className="h-full w-full">
-      <Document
-        file={file}
-        onLoadSuccess={({ numPages }) => onLoad?.(numPages)}
-        loading={loading}
-        error={
-          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <IconAlertCircle
-              size={24}
-              aria-hidden="true"
-              className="text-content-negative"
-            />
-            <p className="text-xss/4 text-content-secondary">
-              Couldn’t load this document. Try again in a moment.
-            </p>
-          </div>
-        }
-        className="h-full"
-      >
-        <ScrollArea.Root key={page} className="relative h-full">
-          <ScrollArea.Viewport
-            ref={viewportRef}
-            className="h-full overscroll-contain bg-background-secondary outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-selected"
-          >
-            {width > 0 && (
-              <div
-                role="img"
-                aria-label={`${title ?? "Document"}, page ${page + 1}`}
-                className="flex w-max min-w-full justify-center"
-              >
-                <Page
-                  pageNumber={page + 1}
-                  width={Math.round(width * zoom)}
-                  loading={loading}
-                  renderTextLayer={false}
-                  renderAnnotationLayer={false}
-                  onRenderSuccess={centre}
-                  className="mb-16 shadow-sm"
-                />
-              </div>
-            )}
-          </ScrollArea.Viewport>
-          <ScrollArea.Scrollbar orientation="vertical" className={scrollbar}>
-            <ScrollArea.Thumb className="w-full rounded-full bg-content-tertiary" />
-          </ScrollArea.Scrollbar>
-          <ScrollArea.Scrollbar orientation="horizontal" className={scrollbar}>
-            <ScrollArea.Thumb className="h-full rounded-full bg-content-tertiary" />
-          </ScrollArea.Scrollbar>
-        </ScrollArea.Root>
-      </Document>
+      {!started ? (
+        loading
+      ) : (
+        <Document
+          file={file}
+          onLoadSuccess={({ numPages }) => onLoad?.(numPages)}
+          loading={loading}
+          error={
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+              <IconAlertCircle
+                size={24}
+                aria-hidden="true"
+                className="text-content-negative"
+              />
+              <p className="text-xss/4 text-content-secondary">
+                Couldn’t load this document. Try again in a moment.
+              </p>
+            </div>
+          }
+          className="h-full"
+        >
+          <ScrollArea.Root key={page} className="relative h-full">
+            <ScrollArea.Viewport
+              ref={viewportRef}
+              className="h-full overscroll-contain bg-background-secondary outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-selected"
+            >
+              {width > 0 && (
+                <div
+                  role="img"
+                  aria-label={`${title ?? "Document"}, page ${page + 1}`}
+                  className="flex w-max min-w-full justify-center"
+                >
+                  <Page
+                    pageNumber={page + 1}
+                    width={Math.round(width * zoom)}
+                    loading={
+                      <PageSkeleton
+                        title={title}
+                        pageWidth={Math.round(width * zoom)}
+                      />
+                    }
+                    renderTextLayer={false}
+                    renderAnnotationLayer={false}
+                    onRenderSuccess={centre}
+                    className="mb-16 shadow-sm"
+                  />
+                </div>
+              )}
+            </ScrollArea.Viewport>
+            <ScrollArea.Scrollbar orientation="vertical" className={scrollbar}>
+              <ScrollArea.Thumb className="w-full rounded-full bg-content-tertiary" />
+            </ScrollArea.Scrollbar>
+            <ScrollArea.Scrollbar
+              orientation="horizontal"
+              className={scrollbar}
+            >
+              <ScrollArea.Thumb className="h-full rounded-full bg-content-tertiary" />
+            </ScrollArea.Scrollbar>
+          </ScrollArea.Root>
+        </Document>
+      )}
     </div>
   );
 }

@@ -16,6 +16,8 @@ import { usePortalContainer } from "./PhoneFrame";
  *
  * `title` is required for accessibility; pass `titleHidden` to keep it visually
  * hidden (the Figma sheet is a bare body slot). `description` is optional.
+ * `surface="secondary"` gives the sheet a grey background, for sheets that
+ * hold white cards. `titleSize="lg"` uses the 24/32 sheet heading.
  */
 export default function BottomSheet({
   open,
@@ -24,6 +26,8 @@ export default function BottomSheet({
   title,
   description,
   titleHidden = false,
+  surface = "primary",
+  titleSize = "md",
   children,
 }) {
   const container = usePortalContainer();
@@ -40,12 +44,20 @@ export default function BottomSheet({
               <span className="h-1 w-11 rounded-full bg-white/70" />
             </div>
 
-            <Drawer.Content className="flex max-h-[80vh] flex-col overflow-y-auto rounded-t-2xl bg-background-primary">
+            <Drawer.Content
+              className={`flex max-h-[80vh] flex-col overflow-y-auto rounded-t-2xl ${
+                surface === "secondary"
+                  ? "bg-background-secondary"
+                  : "bg-background-primary"
+              }`}
+            >
               <Drawer.Title
                 className={
                   titleHidden
                     ? "sr-only"
-                    : "px-5 pt-5 text-[18px] leading-6 font-bold text-content-primary"
+                    : titleSize === "lg"
+                      ? "px-5 pt-5 text-[24px] leading-8 font-bold text-content-primary"
+                      : "px-5 pt-5 text-[18px] leading-6 font-bold text-content-primary"
                 }
               >
                 {title}

@@ -37,6 +37,10 @@ export const statusBarByRoute = [
     match: "/privacy-review/documents",
     background: "bg-background-secondary",
   },
+  {
+    match: "/privacy-review/documents-otp",
+    background: "bg-background-secondary",
+  },
 ];
 
 const defaultStatusBar = { background: "bg-background-primary" };

@@ -11,10 +11,11 @@ import {
   IconCircleCheckFilled,
   IconFileInvoice,
   IconFileText,
+  IconRefresh,
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import SlideToAccept from "../../components/SlideToAccept";
@@ -77,6 +78,8 @@ export default function DocumentsReview() {
   const [pdfPages, setPdfPages] = useState({});
   // Document open in the full-screen reader, if any.
   const [expanded, setExpanded] = useState(null);
+  // Pending "open the next document" timer, cleared if consents are reset.
+  const advanceTimer = useRef(null);
   const expandedDoc = documents.find((d) => d.id === expanded);
 
   const reviewedCount = documents.filter((d) => reviewed[d.id]).length;
@@ -93,7 +96,21 @@ export default function DocumentsReview() {
     setReviewed((r) => ({ ...r, [doc.id]: true }));
     // Let the green state register, then move on to the next document.
     const next = documents.find((d) => d.id !== doc.id && !reviewed[d.id]);
-    setTimeout(() => setOpen(next ? [next.id] : []), 600);
+    advanceTimer.current = setTimeout(
+      () => setOpen(next ? [next.id] : []),
+      600,
+    );
+  };
+
+  // Clear every consent and start the review again from the first document.
+  const resetConsents = () => {
+    clearTimeout(advanceTimer.current);
+    setReviewed({});
+    setProgress(
+      Object.fromEntries(documents.map((d) => [d.id, { pos: 0, page: 0 }])),
+    );
+    setExpanded(null);
+    setOpen([documents[0].id]);
   };
 
   return (
@@ -102,6 +119,17 @@ export default function DocumentsReview() {
         title="Review our documents"
         backHref="/onboarding"
         background="bg-background-secondary"
+        action={
+          reviewedCount > 0 && (
+            <BaseButton
+              aria-label="Reset consents"
+              onClick={resetConsents}
+              className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+            >
+              <IconRefresh size={22} stroke={2} aria-hidden="true" />
+            </BaseButton>
+          )
+        }
       />
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4">
@@ -178,6 +206,7 @@ export default function DocumentsReview() {
                           file={doc.pdf}
                           page={page}
                           title={doc.title}
+                          delay={1500}
                           onLoad={(n) =>
                             setPdfPages((c) => ({ ...c, [doc.id]: n }))
                           }
