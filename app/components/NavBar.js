@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
  * history. Omit `title` for a back-only bar (no divider) when the screen has
  * its own heading. Pass `background` (a bg-* class) to match a tinted page.
  * Pass `action` to put a control (e.g. an icon button) at the right end.
+ * Pass `showBack={false}` for a screen with no way back (title only).
  * Sticks to the top of the mobile frame.
  */
 export default function NavBar({
@@ -20,6 +21,7 @@ export default function NavBar({
   backHref,
   background = "bg-background-primary",
   action,
+  showBack = true,
 }) {
   const router = useRouter();
 
@@ -32,7 +34,7 @@ export default function NavBar({
         title ? "border-b border-border-primary" : ""
       }`}
     >
-      {backHref ? (
+      {!showBack ? null : backHref ? (
         <Link href={backHref} aria-label="Back" className={backClassName}>
           <IconArrowLeft size={24} stroke={2} />
         </Link>

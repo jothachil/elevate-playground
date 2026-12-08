@@ -54,6 +54,14 @@ const debugPages = [
     id: "privacy-docs-otp",
     path: "/privacy-review/documents-otp",
   },
+  {
+    id: "privacy-docs-otp-no-order",
+    path: "/privacy-review/documents-otp-no-order",
+  },
+  {
+    id: "privacy-docs-user",
+    path: "/privacy-review/documents-user",
+  },
 ];
 
 const tabClassName =
