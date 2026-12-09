@@ -390,7 +390,8 @@ const freshDocs = (documents) =>
  * `documents` are reviewed in order; the OTP card unlocks after the last.
  * Each is a PDF (`pdf`) or a sectioned text such as a T&C (`sections`, shown
  * with ConsentCard). `footer={false}` drops the bottom bar (progress line
- * and Continue); the OTP card is then the last step.
+ * and Continue); progress shows as n/total in the nav bar and the OTP card
+ * is the last step.
  */
 export default function DocumentsOtpReview({
   summary = "transaction",
@@ -501,14 +502,29 @@ export default function DocumentsOtpReview({
         backHref="/onboarding"
         background="bg-background-secondary"
         action={
-          doneCount > 0 && (
-            <BaseButton
-              aria-label="Reset consents"
-              onClick={reset}
-              className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-            >
-              <IconRefresh size={22} stroke={2} aria-hidden="true" />
-            </BaseButton>
+          (doneCount > 0 || !footer) && (
+            <div className="flex items-center gap-3">
+              {/* Without the bottom bar, progress shows here instead. */}
+              {!footer && (
+                <span className="rounded-full bg-background-primary px-2.5 py-1 text-xss/4 font-semibold text-content-primary tabular-nums">
+                  <span aria-hidden="true">
+                    {doneCount}/{total}
+                  </span>
+                  <span className="sr-only">
+                    {doneCount} of {total} done
+                  </span>
+                </span>
+              )}
+              {doneCount > 0 && (
+                <BaseButton
+                  aria-label="Reset consents"
+                  onClick={reset}
+                  className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+                >
+                  <IconRefresh size={22} stroke={2} aria-hidden="true" />
+                </BaseButton>
+              )}
+            </div>
           )
         }
       />
