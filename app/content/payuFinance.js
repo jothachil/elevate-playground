@@ -272,3 +272,77 @@ export const bureauTermsSections = [
     ],
   },
 ];
+
+// ── PayU Finance Terms & Conditions (placeholder) ───────────────────────
+// payufin.in does not publish a T&C page; replace with the final text.
+
+export const payuTermsTitle = "PayU Finance Terms and Conditions";
+export const payuTermsUrl = null;
+
+export const payuTermsSections = [
+  {
+    id: "payu-tnc1",
+    title: "1. About these terms",
+    body: [
+      "Placeholder: the final PayU Finance terms and conditions go here.",
+      "These terms apply to the credit facility that PayU Finance India Private Limited (the Lender) offers through LazyPay Private Limited, its lending service provider.",
+    ],
+  },
+  {
+    id: "payu-tnc2",
+    title: "2. Your credit facility",
+    body: [
+      "Placeholder: the limit, tenure, interest and fees of the facility are set out in the Key Facts Statement and the loan agreement.",
+    ],
+  },
+  {
+    id: "payu-tnc3",
+    title: "3. Repayment",
+    body: [
+      "Placeholder: how and when you repay, and what happens if a payment is missed.",
+    ],
+  },
+  {
+    id: "payu-tnc4",
+    title: "4. Grievance redressal",
+    body: [
+      "Placeholder: how to raise a complaint and who the grievance redressal officer is.",
+    ],
+  },
+];
+
+// ── Insurance Terms & Conditions (placeholder) ──────────────────────────
+// No source text yet; replace with the insurer's final terms.
+
+export const insuranceTermsTitle = "Insurance Terms and Conditions";
+export const insuranceTermsUrl = null;
+
+export const insuranceTermsSections = [
+  {
+    id: "ins1",
+    title: "1. The cover",
+    body: [
+      "Placeholder: the final insurance terms and conditions go here.",
+      "What the policy covers, who the insurer is, and how long the cover lasts.",
+    ],
+  },
+  {
+    id: "ins2",
+    title: "2. Premium",
+    body: [
+      "Placeholder: the premium, how it is charged, and whether it is added to your loan.",
+    ],
+  },
+  {
+    id: "ins3",
+    title: "3. Exclusions",
+    body: ["Placeholder: what the policy does not cover."],
+  },
+  {
+    id: "ins4",
+    title: "4. Claims and cancellation",
+    body: [
+      "Placeholder: how to make a claim, the free-look period, and how to cancel.",
+    ],
+  },
+];
