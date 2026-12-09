@@ -1,12 +1,43 @@
 "use client";
 
-import { IconFileText } from "@tabler/icons-react";
+import { IconFileText, IconUmbrella } from "@tabler/icons-react";
+import {
+  insuranceTermsSections,
+  insuranceTermsTitle,
+  insuranceTermsUrl,
+  payuTermsSections,
+  payuTermsTitle,
+  payuTermsUrl,
+} from "../../content/payuFinance";
 import DocumentsOtpReview, {
   UTILISATION_ADVICE,
 } from "../documents-otp/DocumentsOtpReview";
 
-// Variant — no order card; KFS first, then the loan agreement, then the
-// OTP card, which stays locked until both documents are accepted.
+// Variant — no order card. The PayU Finance T&C and the insurance T&C (read
+// a section at a time), then the KFS and the loan agreement (PDFs), then
+// the OTP card, which stays locked until all four are accepted.
+
+const PAYU_TERMS = {
+  id: "payu-terms",
+  name: "T&C",
+  title: "Terms & Conditions",
+  subtitle: "PayU Finance",
+  previewTitle: payuTermsTitle,
+  sections: payuTermsSections,
+  icon: IconFileText,
+  href: payuTermsUrl,
+};
+
+const INSURANCE_TERMS = {
+  id: "insurance-terms",
+  name: "insurance T&C",
+  title: "Insurance T&C",
+  subtitle: "Cover on your credit line",
+  previewTitle: insuranceTermsTitle,
+  sections: insuranceTermsSections,
+  icon: IconUmbrella,
+  href: insuranceTermsUrl,
+};
 
 const KFS = {
   ...UTILISATION_ADVICE,
@@ -29,6 +60,9 @@ const LOAN_AGREEMENT = {
 
 export default function Page() {
   return (
-    <DocumentsOtpReview summary="none" documents={[KFS, LOAN_AGREEMENT]} />
+    <DocumentsOtpReview
+      summary="none"
+      documents={[PAYU_TERMS, INSURANCE_TERMS, KFS, LOAN_AGREEMENT]}
+    />
   );
 }

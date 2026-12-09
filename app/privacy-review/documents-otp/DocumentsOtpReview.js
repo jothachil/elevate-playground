@@ -24,6 +24,7 @@ import NavBar from "../../components/NavBar";
 import OTPField from "../../components/OTPField";
 import SlideToAccept from "../../components/SlideToAccept";
 import { debugFlagAtoms } from "../../state/debugFlags";
+import { ConsentCard } from "../ConsentCards";
 import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
 
 // pdf.js needs the browser, so the viewer skips server rendering.
@@ -387,6 +388,8 @@ const freshDocs = (documents) =>
  * The documents + OTP screen. `summary` picks the card at the top:
  * "transaction" (merchant, amount, plan details sheet) or "none".
  * `documents` are reviewed in order; the OTP card unlocks after the last.
+ * Each is a PDF (`pdf`) or a sectioned text such as a T&C (`sections`, shown
+ * with ConsentCard).
  */
 export default function DocumentsOtpReview({
   summary = "transaction",
@@ -516,17 +519,36 @@ export default function DocumentsOtpReview({
           multiple={false}
           className="flex flex-col gap-3"
         >
-          {documents.map((doc, i) => (
-            <DocumentItem
-              key={doc.id}
-              doc={doc}
-              state={docs[doc.id]}
-              onChange={(patch) => update(doc.id, patch)}
-              onAccept={() => accept(i)}
-              onPage={(p) => goTo(doc.id, p)}
-              onExpand={() => setExpanded(doc.id)}
-            />
-          ))}
+          {documents.map((doc, i) =>
+            // A document with `sections` (a T&C) is read a section at a
+            // time; one with a `pdf` is read a page at a time.
+            doc.sections ? (
+              <ConsentCard
+                key={doc.id}
+                doc={doc}
+                state={{
+                  position: docs[doc.id].pos,
+                  page: docs[doc.id].page,
+                  accepted: docs[doc.id].done,
+                }}
+                locked={false}
+                onChange={({ position, page }) =>
+                  update(doc.id, { pos: position ?? docs[doc.id].pos, page })
+                }
+                onAccept={() => accept(i)}
+              />
+            ) : (
+              <DocumentItem
+                key={doc.id}
+                doc={doc}
+                state={docs[doc.id]}
+                onChange={(patch) => update(doc.id, patch)}
+                onAccept={() => accept(i)}
+                onPage={(p) => goTo(doc.id, p)}
+                onExpand={() => setExpanded(doc.id)}
+              />
+            ),
+          )}
 
           {/* Last — OTP confirmation, unlocked by accepting every document */}
           <Accordion.Item

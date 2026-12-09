@@ -50,10 +50,6 @@ const debugSections = [
     pages: [
       { id: "privacy-docs-kfs-otp", path: "/privacy-review/documents-kfs-otp" },
       { id: "privacy-docs-payu", path: "/privacy-review/documents-payu" },
-      {
-        id: "privacy-docs-payu-insurance",
-        path: "/privacy-review/documents-payu-insurance",
-      },
     ],
   },
 ];

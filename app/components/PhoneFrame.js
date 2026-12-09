@@ -61,10 +61,6 @@ export const statusBarByRoute = [
     match: "/privacy-review/documents-payu",
     background: "bg-background-secondary",
   },
-  {
-    match: "/privacy-review/documents-payu-insurance",
-    background: "bg-background-secondary",
-  },
 ];
 
 const defaultStatusBar = { background: "bg-background-primary" };
