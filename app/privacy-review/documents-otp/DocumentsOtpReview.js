@@ -389,11 +389,13 @@ const freshDocs = (documents) =>
  * "transaction" (merchant, amount, plan details sheet) or "none".
  * `documents` are reviewed in order; the OTP card unlocks after the last.
  * Each is a PDF (`pdf`) or a sectioned text such as a T&C (`sections`, shown
- * with ConsentCard).
+ * with ConsentCard). `footer={false}` drops the bottom bar (progress line
+ * and Continue); the OTP card is then the last step.
  */
 export default function DocumentsOtpReview({
   summary = "transaction",
   documents = [UTILISATION_ADVICE],
+  footer = true,
 }) {
   const [open, setOpen] = useState([documents[0].id]);
   const [docs, setDocs] = useState(() => freshDocs(documents));
@@ -511,7 +513,11 @@ export default function DocumentsOtpReview({
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4">
+      <div
+        className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 ${
+          footer ? "pb-4" : "pb-[max(1rem,var(--safe-bottom))]"
+        }`}
+      >
         {summary === "transaction" && <TransactionSummary />}
         <Accordion.Root
           value={open}
@@ -651,16 +657,18 @@ export default function DocumentsOtpReview({
         </Accordion.Root>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
-        <p className="text-center text-xss/4 text-content-secondary">
-          {allDone
-            ? "All done"
-            : `${
-                single ? "Accept the advice" : "Accept the documents"
-              } and confirm with OTP · ${doneCount} of ${total} done`}
-        </p>
-        <Button disabled={!allDone}>Continue</Button>
-      </div>
+      {footer && (
+        <div className="flex flex-col gap-3 border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
+          <p className="text-center text-xss/4 text-content-secondary">
+            {allDone
+              ? "All done"
+              : `${
+                  single ? "Accept the advice" : "Accept the documents"
+                } and confirm with OTP · ${doneCount} of ${total} done`}
+          </p>
+          <Button disabled={!allDone}>Continue</Button>
+        </div>
+      )}
 
       <DocumentFullscreen
         open={expanded !== null}

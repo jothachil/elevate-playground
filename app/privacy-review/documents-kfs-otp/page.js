@@ -62,6 +62,7 @@ export default function Page() {
   return (
     <DocumentsOtpReview
       summary="none"
+      footer={false}
       documents={[PAYU_TERMS, INSURANCE_TERMS, KFS, LOAN_AGREEMENT]}
     />
   );
