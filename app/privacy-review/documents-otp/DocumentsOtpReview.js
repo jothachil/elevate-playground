@@ -30,13 +30,14 @@ import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
 const PdfPageView = dynamic(() => import("../PdfPageView"), { ssr: false });
 
 // Variant G — documents + OTP. Same checklist as /privacy-review/documents,
-// but the second card confirms consent with a one-time passcode instead of a
-// second document. The OTP card unlocks once the utilisation advice is accepted.
+// but the last card confirms consent with a one-time passcode instead of a
+// document. The OTP card unlocks once every document is accepted.
 
-const KFS = {
-  id: "kfs",
+export const UTILISATION_ADVICE = {
+  id: "advice",
   title: "Utilisation advice",
   subtitle: "How your credit line can be used",
+  icon: IconFileInvoice,
   pdf: "/pdf/kfs-redacted.pdf",
 };
 
@@ -280,16 +281,120 @@ function TransactionSummary() {
   );
 }
 
+/** One document card: PDF preview with pager, full screen, download and
+ * slide-to-accept. */
+function DocumentItem({ doc, state, onChange, onPage, onAccept, onExpand }) {
+  const { pos, page, done, pages } = state;
+  const Icon = doc.icon;
+
+  return (
+    <Accordion.Item
+      value={doc.id}
+      className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
+    >
+      <Accordion.Header render={(props) => <h2 {...props} />}>
+        <Accordion.Trigger className={triggerClass}>
+          <CardIcon done={done} icon={Icon} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm/6 font-bold text-content-primary">
+              {doc.title}
+            </span>
+            <span className="text-xss/4 text-content-secondary">
+              {doc.subtitle}
+            </span>
+          </span>
+          <StatusBadge done={done} doneLabel="Reviewed" todoLabel="To review" />
+          <Chevron />
+        </Accordion.Trigger>
+      </Accordion.Header>
+
+      <Accordion.Panel className={panelClass}>
+        <div className="flex flex-col gap-4 px-4 pb-4">
+          <div className="relative h-64 overflow-hidden rounded-xl border border-border-primary">
+            <PdfPageView
+              file={doc.pdf}
+              page={page}
+              title={doc.title}
+              delay={1500}
+              onLoad={(n) => onChange({ pages: n })}
+            />
+
+            <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-between gap-2 px-3">
+              <div className="flex items-center gap-2">
+                <BaseButton
+                  aria-label="Previous page"
+                  disabled={page === 0 || pages === 0}
+                  onClick={() => onPage(page - 1)}
+                  className={pagerButton}
+                >
+                  <IconChevronLeft size={18} stroke={2} />
+                </BaseButton>
+                <span className="rounded-full border border-border-primary bg-background-primary px-3 py-1.5 text-xss/4 font-semibold text-content-primary tabular-nums shadow-sm">
+                  {pages ? `${page + 1}/${pages}` : "–"}
+                </span>
+                <BaseButton
+                  aria-label="Next page"
+                  disabled={page >= pages - 1}
+                  onClick={() => onPage(page + 1)}
+                  className={pagerButton}
+                >
+                  <IconChevronRight size={18} stroke={2} />
+                </BaseButton>
+              </div>
+              <div className="flex justify-end gap-1.5">
+                <DownloadButton
+                  href={doc.pdf}
+                  title={doc.title}
+                  className={`${pagerButton} size-8`}
+                />
+                <BaseButton
+                  aria-label={`Expand ${doc.title} to full screen`}
+                  disabled={pages === 0}
+                  onClick={onExpand}
+                  className={`${pagerButton} size-8`}
+                >
+                  <IconArrowsMaximize size={16} stroke={2} aria-hidden="true" />
+                </BaseButton>
+              </div>
+            </div>
+          </div>
+
+          <SlideToAccept
+            steps={Math.max(pages, 1)}
+            disabled={pages === 0}
+            value={done ? pages : pos}
+            onValueChange={(v) =>
+              onChange({ pos: v, page: Math.min(v, pages - 1) })
+            }
+            accepted={done}
+            onAccept={onAccept}
+            label="Slide to accept"
+            acceptedLabel="Reviewed"
+            getStepLabel={(p) => `Page ${p + 1} of ${pages}`}
+            ariaLabel={`Slide to review and accept the ${doc.title}`}
+          />
+        </div>
+      </Accordion.Panel>
+    </Accordion.Item>
+  );
+}
+
+const freshDoc = { pos: 0, page: 0, done: false, pages: 0 };
+const freshDocs = (documents) =>
+  Object.fromEntries(documents.map((d) => [d.id, freshDoc]));
+
 /**
  * The documents + OTP screen. `summary` picks the card at the top:
  * "transaction" (merchant, amount, plan details sheet) or "none".
+ * `documents` are reviewed in order; the OTP card unlocks after the last.
  */
-export default function DocumentsOtpReview({ summary = "transaction" }) {
-  const [open, setOpen] = useState([KFS.id]);
-  const [kfs, setKfs] = useState({ pos: 0, page: 0 });
-  const [kfsDone, setKfsDone] = useState(false);
-  const [pages, setPages] = useState(0);
-  const [expanded, setExpanded] = useState(false);
+export default function DocumentsOtpReview({
+  summary = "transaction",
+  documents = [UTILISATION_ADVICE],
+}) {
+  const [open, setOpen] = useState([documents[0].id]);
+  const [docs, setDocs] = useState(() => freshDocs(documents));
+  const [expanded, setExpanded] = useState(null);
 
   const [code, setCode] = useState("");
   // null | "verifying" | "error" | "verified"
@@ -297,9 +402,12 @@ export default function DocumentsOtpReview({ summary = "transaction" }) {
   const [resendIn, setResendIn] = useState(0);
   const timers = useRef([]);
 
+  const docsDone = documents.every((d) => docs[d.id].done);
   const verified = otpStatus === "verified";
-  const doneCount = Number(kfsDone) + Number(verified);
-  const allDone = doneCount === 2;
+  const total = documents.length + 1;
+  const doneCount =
+    documents.filter((d) => docs[d.id].done).length + Number(verified);
+  const allDone = doneCount === total;
 
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -311,14 +419,28 @@ export default function DocumentsOtpReview({ summary = "transaction" }) {
     return () => clearTimeout(t);
   }, [resendIn]);
 
-  const goTo = (p) =>
-    setKfs((s) => (kfsDone ? { ...s, page: p } : { pos: p, page: p }));
+  const update = (id, patch) =>
+    setDocs((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
 
-  const acceptKfs = () => {
-    setKfsDone(true);
-    // The code goes out as the advice is accepted; then open the OTP card.
-    setResendIn(RESEND_SECONDS);
-    later(() => setOpen(["otp"]), 600);
+  // Paging moves the slider too until the document is accepted.
+  const goTo = (id, p) =>
+    update(id, docs[id].done ? { page: p } : { pos: p, page: p });
+
+  const accept = (i) => {
+    const id = documents[i].id;
+    update(id, { done: true });
+    const next = documents
+      .slice(i + 1)
+      .concat(documents.slice(0, i))
+      .find((d) => !docs[d.id].done);
+    if (next) {
+      later(() => setOpen([next.id]), 600);
+    } else {
+      // The code goes out once the last document is accepted; then open the
+      // OTP card.
+      setResendIn(RESEND_SECONDS);
+      later(() => setOpen(["otp"]), 600);
+    }
   };
 
   const changeCode = (next) => {
@@ -346,14 +468,26 @@ export default function DocumentsOtpReview({ summary = "transaction" }) {
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setKfs({ pos: 0, page: 0 });
-    setKfsDone(false);
-    setExpanded(false);
+    setDocs((all) =>
+      Object.fromEntries(
+        Object.entries(all).map(([id, d]) => [
+          id,
+          { ...freshDoc, pages: d.pages },
+        ]),
+      ),
+    );
+    setExpanded(null);
     setCode("");
     setOtpStatus(null);
     setResendIn(0);
-    setOpen([KFS.id]);
+    setOpen([documents[0].id]);
   };
+
+  // Keep the last document in the reader while it animates closed.
+  const [reader, setReader] = useState(documents[0].id);
+  if (expanded && expanded !== reader) setReader(expanded);
+  const readerDoc = documents.find((d) => d.id === reader) ?? documents[0];
+  const single = documents.length === 1;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background-secondary">
@@ -382,132 +516,50 @@ export default function DocumentsOtpReview({ summary = "transaction" }) {
           multiple={false}
           className="flex flex-col gap-3"
         >
-          {/* 1 — Utilisation advice document */}
-          <Accordion.Item
-            value={KFS.id}
-            className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
-          >
-            <Accordion.Header render={(props) => <h2 {...props} />}>
-              <Accordion.Trigger className={triggerClass}>
-                <CardIcon done={kfsDone} icon={IconFileInvoice} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm/6 font-bold text-content-primary">
-                    {KFS.title}
-                  </span>
-                  <span className="text-xss/4 text-content-secondary">
-                    {KFS.subtitle}
-                  </span>
-                </span>
-                <StatusBadge
-                  done={kfsDone}
-                  doneLabel="Reviewed"
-                  todoLabel="To review"
-                />
-                <Chevron />
-              </Accordion.Trigger>
-            </Accordion.Header>
+          {documents.map((doc, i) => (
+            <DocumentItem
+              key={doc.id}
+              doc={doc}
+              state={docs[doc.id]}
+              onChange={(patch) => update(doc.id, patch)}
+              onAccept={() => accept(i)}
+              onPage={(p) => goTo(doc.id, p)}
+              onExpand={() => setExpanded(doc.id)}
+            />
+          ))}
 
-            <Accordion.Panel className={panelClass}>
-              <div className="flex flex-col gap-4 px-4 pb-4">
-                <div className="relative h-64 overflow-hidden rounded-xl border border-border-primary">
-                  <PdfPageView
-                    file={KFS.pdf}
-                    page={kfs.page}
-                    title={KFS.title}
-                    delay={1500}
-                    onLoad={setPages}
-                  />
-
-                  <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-between gap-2 px-3">
-                    <div className="flex items-center gap-2">
-                      <BaseButton
-                        aria-label="Previous page"
-                        disabled={kfs.page === 0 || pages === 0}
-                        onClick={() => goTo(kfs.page - 1)}
-                        className={pagerButton}
-                      >
-                        <IconChevronLeft size={18} stroke={2} />
-                      </BaseButton>
-                      <span className="rounded-full border border-border-primary bg-background-primary px-3 py-1.5 text-xss/4 font-semibold text-content-primary tabular-nums shadow-sm">
-                        {pages ? `${kfs.page + 1}/${pages}` : "–"}
-                      </span>
-                      <BaseButton
-                        aria-label="Next page"
-                        disabled={kfs.page >= pages - 1}
-                        onClick={() => goTo(kfs.page + 1)}
-                        className={pagerButton}
-                      >
-                        <IconChevronRight size={18} stroke={2} />
-                      </BaseButton>
-                    </div>
-                    <div className="flex justify-end gap-1.5">
-                      <DownloadButton
-                        href={KFS.pdf}
-                        title={KFS.title}
-                        className={`${pagerButton} size-8`}
-                      />
-                      <BaseButton
-                        aria-label={`Expand ${KFS.title} to full screen`}
-                        disabled={pages === 0}
-                        onClick={() => setExpanded(true)}
-                        className={`${pagerButton} size-8`}
-                      >
-                        <IconArrowsMaximize
-                          size={16}
-                          stroke={2}
-                          aria-hidden="true"
-                        />
-                      </BaseButton>
-                    </div>
-                  </div>
-                </div>
-
-                <SlideToAccept
-                  steps={Math.max(pages, 1)}
-                  disabled={pages === 0}
-                  value={kfsDone ? pages : kfs.pos}
-                  onValueChange={(v) =>
-                    setKfs({ pos: v, page: Math.min(v, pages - 1) })
-                  }
-                  accepted={kfsDone}
-                  onAccept={acceptKfs}
-                  label="Slide to accept"
-                  acceptedLabel="Reviewed"
-                  getStepLabel={(p) => `Page ${p + 1} of ${pages}`}
-                  ariaLabel="Slide to review and accept the utilisation advice"
-                />
-              </div>
-            </Accordion.Panel>
-          </Accordion.Item>
-
-          {/* 2 — OTP confirmation, unlocked by accepting the utilisation advice */}
+          {/* Last — OTP confirmation, unlocked by accepting every document */}
           <Accordion.Item
             value="otp"
-            disabled={!kfsDone}
+            disabled={!docsDone}
             className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
           >
             <Accordion.Header render={(props) => <h2 {...props} />}>
               <Accordion.Trigger className={triggerClass}>
                 <CardIcon
                   done={verified}
-                  locked={!kfsDone}
+                  locked={!docsDone}
                   icon={IconMessage2Check}
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span
                     className={`text-sm/6 font-bold ${
-                      kfsDone ? "text-content-primary" : "text-content-tertiary"
+                      docsDone
+                        ? "text-content-primary"
+                        : "text-content-tertiary"
                     }`}
                   >
                     Confirm with OTP
                   </span>
                   <span className="text-xss/4 text-content-secondary">
-                    {kfsDone
+                    {docsDone
                       ? "Sign your consent"
-                      : "Accept the utilisation advice first"}
+                      : single
+                        ? `Accept the ${documents[0].title.toLowerCase()} first`
+                        : "Accept the documents first"}
                   </span>
                 </span>
-                {kfsDone && (
+                {docsDone && (
                   <StatusBadge
                     done={verified}
                     doneLabel="Verified"
@@ -581,19 +633,21 @@ export default function DocumentsOtpReview({ summary = "transaction" }) {
         <p className="text-center text-xss/4 text-content-secondary">
           {allDone
             ? "All done"
-            : `Accept the advice and confirm with OTP · ${doneCount} of 2 done`}
+            : `${
+                single ? "Accept the advice" : "Accept the documents"
+              } and confirm with OTP · ${doneCount} of ${total} done`}
         </p>
         <Button disabled={!allDone}>Continue</Button>
       </div>
 
       <DocumentFullscreen
-        open={expanded}
-        onOpenChange={(o) => !o && setExpanded(false)}
-        file={KFS.pdf}
-        title={KFS.title}
-        page={kfs.page}
-        pages={pages}
-        onPageChange={goTo}
+        open={expanded !== null}
+        onOpenChange={(o) => !o && setExpanded(null)}
+        file={readerDoc.pdf}
+        title={readerDoc.title}
+        page={docs[readerDoc.id].page}
+        pages={docs[readerDoc.id].pages}
+        onPageChange={(p) => goTo(readerDoc.id, p)}
       />
     </div>
   );

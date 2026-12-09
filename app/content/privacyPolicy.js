@@ -8,6 +8,7 @@
  *   { heading: "…" }          → sub-heading
  *   { list: ["…", …] }        → bulleted list
  *   { table: [[term, desc]] } → two-column definition table
+ *   { text, link, href }      → paragraph ending in a link
  */
 
 export const privacyPolicyTitle = "LazyPay Privacy Statement";
@@ -226,7 +227,11 @@ export const privacyPolicySections = [
           "international entities we partner with for the offer and/or development of products and services subject to the requirements under this LazyPay Privacy Statement and applicable laws. LazyPay ensures that every third party that is involved in the processing of your Personal Information (including Sensitive Personal Information) under a contract with us has the required organizational and technical protections in place as may be required in accordance with applicable laws in India.",
         ],
       },
-      "The detailed list of third parties is provided in the LazyPay Vendor List.",
+      {
+        text: "The detailed list of third parties is provided in the",
+        link: "LazyPay Vendor List",
+        href: "https://prod-assets-payufin.s3.ap-south-1.amazonaws.com/docs/LazyPay_Vendor_List.pdf",
+      },
       "LazyPay ensures that every third party that is involved in the processing of your Personal Information (including Sensitive Personal Information) under a contract with us has the required organizational and technical protections in place as may be required in accordance with applicable laws in India. LazyPay will take an explicit consent, when required under applicable laws, from you before sharing your Personal Information (including Sensitive Personal Information) with third-parties, except in cases where the information is to be shared for regulatory or statutory purposes.",
       "In case you need further details about service providers/third parties with whom your data will be shared, please write to us at privacy@lazypay.in.",
     ],

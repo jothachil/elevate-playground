@@ -9,60 +9,74 @@ import { useState } from "react";
 import { debugFlags } from "../state/debugFlags";
 
 // Register each screen of your prototype here so you can jump straight to it.
-const debugPages = [
+// Pages are grouped by the product surface they belong to.
+const homePage = { id: "home", path: "/" };
+
+const debugSections = [
   {
-    id: "home",
-    path: "/",
+    title: "LP",
+    pages: [
+      { id: "onboarding", path: "/onboarding" },
+      { id: "onboarding-slide", path: "/onboarding/slide" },
+      { id: "onboarding-sheet", path: "/onboarding/consent-sheet" },
+      { id: "onboarding-two-sliders", path: "/onboarding/two-sliders" },
+      { id: "onboarding-otp", path: "/onboarding/otp" },
+      { id: "privacy-window", path: "/privacy-review/window" },
+      { id: "privacy-docs", path: "/privacy-review/documents" },
+      {
+        id: "privacy-docs-consents",
+        path: "/privacy-review/documents-consents",
+      },
+    ],
   },
   {
-    id: "onboarding",
-    path: "/onboarding",
+    title: "Checkout Web",
+    pages: [
+      { id: "privacy-docs-otp", path: "/privacy-review/documents-otp" },
+      {
+        id: "privacy-docs-otp-no-order",
+        path: "/privacy-review/documents-otp-no-order",
+      },
+    ],
   },
   {
-    id: "onboarding-slide",
-    path: "/onboarding/slide",
+    title: "Meesho",
+    pages: [
+      { id: "privacy-docs-user", path: "/privacy-review/documents-user" },
+    ],
   },
   {
-    id: "onboarding-sheet",
-    path: "/onboarding/consent-sheet",
-  },
-  {
-    id: "privacy",
-    path: "/privacy-review",
-  },
-  {
-    id: "privacy-deck",
-    path: "/privacy-review/deck",
-  },
-  {
-    id: "privacy-scrub",
-    path: "/privacy-review/scrub",
-  },
-  {
-    id: "privacy-strip",
-    path: "/privacy-review/strip",
-  },
-  {
-    id: "privacy-window",
-    path: "/privacy-review/window",
-  },
-  {
-    id: "privacy-docs",
-    path: "/privacy-review/documents",
-  },
-  {
-    id: "privacy-docs-otp",
-    path: "/privacy-review/documents-otp",
-  },
-  {
-    id: "privacy-docs-otp-no-order",
-    path: "/privacy-review/documents-otp-no-order",
-  },
-  {
-    id: "privacy-docs-user",
-    path: "/privacy-review/documents-user",
+    title: "Xpress",
+    pages: [
+      { id: "privacy-docs-kfs-otp", path: "/privacy-review/documents-kfs-otp" },
+      { id: "privacy-docs-payu", path: "/privacy-review/documents-payu" },
+    ],
   },
 ];
+
+function DebugPageLink({ id, path, active }) {
+  return (
+    <Link
+      href={path}
+      aria-current={active ? "page" : undefined}
+      className={`grid grid-cols-[72px_1fr_52px] items-center gap-2 rounded-lg border px-2 py-2 text-[11px] leading-4 transition-colors ${
+        active
+          ? "border-zinc-950 bg-zinc-950 text-white"
+          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+      }`}
+    >
+      <span className="truncate font-semibold">{id}</span>
+      <span className="truncate font-mono">{path}</span>
+      <span
+        className={`text-right font-mono uppercase ${
+          active ? "text-white/70" : "text-zinc-400"
+        }`}
+      >
+        {active ? "live" : "idle"}
+      </span>
+    </Link>
+  );
+}
 
 const tabClassName =
   "relative z-10 flex h-8 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-[11px] leading-4 font-semibold text-zinc-500 outline-none transition-colors hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-zinc-950 data-active:text-zinc-950";
@@ -133,7 +147,7 @@ export default function DebugNavigationSidebar() {
           <Tabs.Root
             value={activeTab}
             onValueChange={setActiveTab}
-            className="min-h-0 flex-1"
+            className="flex min-h-0 flex-1 flex-col"
           >
             <Tabs.List className="relative isolate mt-3 flex rounded-xl border border-zinc-200 bg-zinc-50 p-1">
               <Tabs.Tab className={tabClassName} value="pages">
@@ -145,34 +159,33 @@ export default function DebugNavigationSidebar() {
               <Tabs.Indicator className="absolute top-1 left-0 z-0 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg border border-zinc-200 bg-white shadow-sm transition-[translate,width] duration-150 ease-in-out" />
             </Tabs.List>
 
-            <Tabs.Panel value="pages" className={panelClassName}>
-              <nav className="flex flex-col gap-1" aria-label="Debug pages">
-                {debugPages.map(({ id, path }) => {
-                  const active = pathname === path;
-
-                  return (
-                    <Link
-                      key={path}
-                      href={path}
-                      aria-current={active ? "page" : undefined}
-                      className={`grid grid-cols-[72px_1fr_52px] items-center gap-2 rounded-lg border px-2 py-2 text-[11px] leading-4 transition-colors ${
-                        active
-                          ? "border-zinc-950 bg-zinc-950 text-white"
-                          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <span className="font-semibold">{id}</span>
-                      <span className="truncate font-mono">{path}</span>
-                      <span
-                        className={`text-right font-mono uppercase ${
-                          active ? "text-white/70" : "text-zinc-400"
-                        }`}
-                      >
-                        {active ? "live" : "idle"}
-                      </span>
-                    </Link>
-                  );
-                })}
+            <Tabs.Panel
+              value="pages"
+              className={`${panelClassName} min-h-0 flex-1 overflow-y-auto`}
+            >
+              <nav className="flex flex-col gap-4" aria-label="Debug pages">
+                <DebugPageLink
+                  {...homePage}
+                  active={pathname === homePage.path}
+                />
+                {debugSections.map((section) => (
+                  <section
+                    key={section.title}
+                    aria-label={section.title}
+                    className="flex flex-col gap-1"
+                  >
+                    <h3 className="px-1 text-[10px] leading-4 font-bold tracking-wider text-zinc-500 uppercase">
+                      {section.title}
+                    </h3>
+                    {section.pages.map((page) => (
+                      <DebugPageLink
+                        key={page.path}
+                        {...page}
+                        active={pathname === page.path}
+                      />
+                    ))}
+                  </section>
+                ))}
               </nav>
             </Tabs.Panel>
 

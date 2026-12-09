@@ -12,8 +12,8 @@ import { toast } from "../../components/Toast";
 const user = {
   name: "Mr Aarav Sharma",
   initials: "AS",
-  ckyc: "**********4127",
-  dob: "1996-03-14",
+  ckyc: "••••4127",
+  dob: "14 Mar 1996",
   gender: "Male",
   aadhaar: "XXXX 5208",
   pan: "ABCPS1234K",
@@ -75,23 +75,23 @@ function UserDetailsSheet({ open, onOpenChange }) {
       surface="secondary"
     >
       <div className="flex flex-col gap-3 pb-[var(--safe-bottom)]">
-        {/* KYC card */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-border-primary bg-linear-to-br from-background-primary to-background-secondary p-4">
-          <UserAvatar size="size-14" />
-          <div className="flex flex-col">
-            <span className="text-xss/4 text-content-secondary tabular-nums">
-              CKYC {user.ckyc}
-            </span>
-            <span className="text-sm/6 font-bold text-content-primary">
-              {user.name}
-            </span>
-            <span className="text-xss/4 text-content-secondary tabular-nums">
-              {user.dob}, {user.gender}
-            </span>
+        {/* KYC card: identity row, then the three IDs in one line */}
+        <div className="flex flex-col rounded-2xl border border-border-primary bg-background-primary">
+          <div className="flex items-center gap-3 p-4">
+            <UserAvatar />
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm/6 font-bold text-content-primary">
+                {user.name}
+              </span>
+              <span className="text-xss/4 text-content-secondary tabular-nums">
+                {user.gender} · Born {user.dob}
+              </span>
+            </div>
           </div>
-          <dl className="grid grid-cols-2 gap-4">
-            <Field label="Aadhaar number" value={user.aadhaar} />
-            <Field label="PAN number" value={user.pan} />
+          <dl className="grid grid-cols-3 gap-3 border-t border-border-primary px-4 py-3">
+            <Field label="CKYC" value={user.ckyc} />
+            <Field label="Aadhaar" value={user.aadhaar} />
+            <Field label="PAN" value={user.pan} />
           </dl>
         </div>
 

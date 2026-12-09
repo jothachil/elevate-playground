@@ -1,16 +1,19 @@
 "use client";
 
+import { useSetAtom } from "jotai";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import Button from "../components/Button";
 import Checkbox from "../components/Checkbox";
 import TextField from "../components/TextField";
+import { onboardingMobileAtom } from "../state/onboarding";
 
 export default function OnboardingMobile() {
   const router = useRouter();
   const whatsappId = useId();
   const [mobile, setMobile] = useState("");
+  const saveMobile = useSetAtom(onboardingMobileAtom);
   const [whatsapp, setWhatsapp] = useState(true);
 
   const isValid = /^[6-9]\d{9}$/.test(mobile);
@@ -70,7 +73,10 @@ export default function OnboardingMobile() {
       <div className="mt-auto flex flex-col gap-3 p-4">
         <Button
           disabled={!isValid}
-          onClick={() => router.push("/privacy-review")}
+          onClick={() => {
+            saveMobile(mobile);
+            router.push("/privacy-review/documents-consents");
+          }}
         >
           Get started
         </Button>

@@ -1,77 +1,14 @@
 "use client";
 
 import { ScrollArea } from "@base-ui/react/scroll-area";
-import { IconCircleCheckFilled } from "@tabler/icons-react";
-import { useRef, useState } from "react";
-import { toast } from "../components/Toast";
 import { privacyPolicySections } from "../content/privacyPolicy";
 
 /**
- * Shared pieces for the privacy-review screen and its variants
- * (/privacy-review, /privacy-review/deck, /scrub, /strip).
+ * Shared pieces for rendering privacy policy (and other text document)
+ * sections, used by the window, documents and consent screens.
  */
 
 export const total = privacyPolicySections.length;
-
-/**
- * Slide-to-review state. Slider positions run 0 … total: 0 … total-1 are
- * sections, `total` is the accept position at the end of the track.
- *
- * `sliderProps` spreads onto a Base UI <Slider.Root>: it wires min/max/step,
- * stops a track tap one short of the end (accepting needs a drag or the
- * keyboard), and accepts when the thumb is released at the end.
- */
-export function usePolicyReview() {
-  const [position, setPosition] = useState(0);
-  const [accepted, setAccepted] = useState(false);
-  const direction = useRef(1);
-
-  const page = Math.min(position, total - 1);
-
-  const change = (next) => {
-    if (next === position) return;
-    direction.current = next > position ? 1 : -1;
-    setPosition(next);
-  };
-
-  const accept = () => {
-    setAccepted(true);
-    toast.add({
-      title: "Privacy policy accepted",
-      data: { icon: IconCircleCheckFilled },
-    });
-  };
-
-  const sliderProps = {
-    value: position,
-    min: 0,
-    max: total,
-    step: 1,
-    largeStep: 1,
-    disabled: accepted,
-    onValueChange: (next, details) => {
-      const clamped =
-        details.reason === "track-press" ? Math.min(next, total - 1) : next;
-      if (clamped !== position) navigator.vibrate?.(6);
-      change(clamped);
-    },
-    onValueCommitted: (next, details) => {
-      if (next >= total && details.reason !== "track-press") accept();
-    },
-  };
-
-  return {
-    position,
-    setPosition: change,
-    page,
-    section: privacyPolicySections[page],
-    atEnd: position >= total,
-    accepted,
-    accept,
-    direction: direction.current,
-    sliderProps,
-  };
-}
 
 export function PolicyBlock({ block, size = "md" }) {
   // sm: compact legal reading size (13/20) for long policy text.
@@ -79,6 +16,23 @@ export function PolicyBlock({ block, size = "md" }) {
 
   if (typeof block === "string") {
     return <p className={`${text} text-content-primary/80`}>{block}</p>;
+  }
+  if (block.link) {
+    // A paragraph ending in a link: { text, link, href }.
+    return (
+      <p className={`${text} text-content-primary/80`}>
+        {block.text}{" "}
+        <a
+          href={block.href}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-content-brand underline underline-offset-2"
+        >
+          {block.link}
+        </a>
+        .
+      </p>
+    );
   }
   if (block.heading) {
     return (
