@@ -1,7 +1,9 @@
 "use client";
 
+import { Collapsible } from "@base-ui/react/collapsible";
 import { Switch } from "@base-ui/react/switch";
 import { Tabs } from "@base-ui/react/tabs";
+import { IconChevronRight, IconFolder } from "@tabler/icons-react";
 import { useAtom } from "jotai";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,16 +19,17 @@ const debugSections = [
     title: "LP",
     pages: [
       { id: "onboarding", path: "/onboarding" },
-      { id: "onboarding-slide", path: "/onboarding/slide" },
-      { id: "onboarding-sheet", path: "/onboarding/consent-sheet" },
-      { id: "onboarding-two-sliders", path: "/onboarding/two-sliders" },
-      { id: "onboarding-otp", path: "/onboarding/otp" },
-      { id: "privacy-window", path: "/privacy-review/window" },
-      { id: "privacy-docs", path: "/privacy-review/documents" },
       {
         id: "privacy-docs-consents",
         path: "/privacy-review/documents-consents",
       },
+      { id: "onboarding-otp", path: "/onboarding/otp" },
+      { id: "onboarding-pan", path: "/onboarding/pan" },
+      {
+        id: "privacy-docs-payu-consents",
+        path: "/privacy-review/documents-payu-consents",
+      },
+      { id: "privacy-docs", path: "/privacy-review/documents" },
     ],
   },
   {
@@ -52,6 +55,17 @@ const debugSections = [
       { id: "privacy-docs-payu", path: "/privacy-review/documents-payu" },
     ],
   },
+  {
+    // Older variants, kept for reference. Folded away by default.
+    title: "Archive",
+    collapsible: true,
+    pages: [
+      { id: "onboarding-slide", path: "/onboarding/slide" },
+      { id: "onboarding-sheet", path: "/onboarding/consent-sheet" },
+      { id: "onboarding-two-sliders", path: "/onboarding/two-sliders" },
+      { id: "privacy-window", path: "/privacy-review/window" },
+    ],
+  },
 ];
 
 function DebugPageLink({ id, path, active }) {
@@ -75,6 +89,42 @@ function DebugPageLink({ id, path, active }) {
         {active ? "live" : "idle"}
       </span>
     </Link>
+  );
+}
+
+/** A section folded behind its heading, like a folder. Starts open when
+ * the current page is inside it. */
+function ArchiveSection({ section, pathname }) {
+  const hasActive = section.pages.some((p) => p.path === pathname);
+  return (
+    <Collapsible.Root
+      defaultOpen={hasActive}
+      render={(props) => <section {...props} aria-label={section.title} />}
+      className="flex flex-col gap-1"
+    >
+      <Collapsible.Trigger className="group flex cursor-pointer items-center gap-1.5 rounded px-1 text-left text-[10px] leading-4 font-bold tracking-wider text-zinc-500 uppercase outline-none hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-zinc-950">
+        <IconChevronRight
+          size={12}
+          stroke={2.5}
+          aria-hidden="true"
+          className="transition-transform duration-150 group-data-panel-open:rotate-90"
+        />
+        <IconFolder size={12} stroke={2.5} aria-hidden="true" />
+        {section.title}
+        <span className="font-mono font-normal text-zinc-400">
+          {section.pages.length}
+        </span>
+      </Collapsible.Trigger>
+      <Collapsible.Panel className="flex flex-col gap-1">
+        {section.pages.map((page) => (
+          <DebugPageLink
+            key={page.path}
+            {...page}
+            active={pathname === page.path}
+          />
+        ))}
+      </Collapsible.Panel>
+    </Collapsible.Root>
   );
 }
 
@@ -168,24 +218,32 @@ export default function DebugNavigationSidebar() {
                   {...homePage}
                   active={pathname === homePage.path}
                 />
-                {debugSections.map((section) => (
-                  <section
-                    key={section.title}
-                    aria-label={section.title}
-                    className="flex flex-col gap-1"
-                  >
-                    <h3 className="px-1 text-[10px] leading-4 font-bold tracking-wider text-zinc-500 uppercase">
-                      {section.title}
-                    </h3>
-                    {section.pages.map((page) => (
-                      <DebugPageLink
-                        key={page.path}
-                        {...page}
-                        active={pathname === page.path}
-                      />
-                    ))}
-                  </section>
-                ))}
+                {debugSections.map((section) =>
+                  section.collapsible ? (
+                    <ArchiveSection
+                      key={section.title}
+                      section={section}
+                      pathname={pathname}
+                    />
+                  ) : (
+                    <section
+                      key={section.title}
+                      aria-label={section.title}
+                      className="flex flex-col gap-1"
+                    >
+                      <h3 className="px-1 text-[10px] leading-4 font-bold tracking-wider text-zinc-500 uppercase">
+                        {section.title}
+                      </h3>
+                      {section.pages.map((page) => (
+                        <DebugPageLink
+                          key={page.path}
+                          {...page}
+                          active={pathname === page.path}
+                        />
+                      ))}
+                    </section>
+                  ),
+                )}
               </nav>
             </Tabs.Panel>
 
