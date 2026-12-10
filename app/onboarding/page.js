@@ -1,20 +1,28 @@
 "use client";
 
+import { Button as BaseButton } from "@base-ui/react/button";
 import { useSetAtom } from "jotai";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import BottomSheet from "../components/BottomSheet";
 import Button from "../components/Button";
 import Checkbox from "../components/Checkbox";
 import TextField from "../components/TextField";
+import { privacyPolicyUrl } from "../content/privacyPolicy";
+import { termsUrl } from "../content/termsAndConditions";
 import { onboardingMobileAtom } from "../state/onboarding";
+
+const MARKETING_FULL =
+  "I agree to receive promotional communications, offers, updates and information about products and services offered by LazyPay through SMS, WhatsApp, email, phone calls and app notifications.";
 
 export default function OnboardingMobile() {
   const router = useRouter();
-  const whatsappId = useId();
+  const marketingId = useId();
   const [mobile, setMobile] = useState("");
+  // Marketing is opt-in: unticked by default, and not needed to continue.
+  const [marketing, setMarketing] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const saveMobile = useSetAtom(onboardingMobileAtom);
-  const [whatsapp, setWhatsapp] = useState(true);
 
   const isValid = /^[6-9]\d{9}$/.test(mobile);
   const error =
@@ -47,30 +55,53 @@ export default function OnboardingMobile() {
           maxLength={10}
         />
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-start gap-2">
           <Checkbox
-            id={whatsappId}
-            checked={whatsapp}
-            onCheckedChange={setWhatsapp}
+            id={marketingId}
+            checked={marketing}
+            // Ticking opens the sheet, whose "I agree" ticks it; unticking
+            // withdraws straight away.
+            onCheckedChange={(next) =>
+              next ? setDetailsOpen(true) : setMarketing(false)
+            }
+            className="-mt-0.5"
           />
-          <label
-            htmlFor={whatsappId}
-            className="flex cursor-pointer items-center gap-0.5 text-[12px] leading-4 text-content-secondary"
-          >
-            Send me reminders and alerts on
-            <Image
-              src="/icons/whatsapp.svg"
-              alt=""
-              width={16}
-              height={16}
-              className="size-4 p-[2.5px]"
-            />
-            Whatsapp
-          </label>
+          <p className="text-[12px] leading-5 text-content-secondary">
+            <label htmlFor={marketingId} className="cursor-pointer">
+              Send me offers and updates from LazyPay.
+            </label>{" "}
+            <BaseButton
+              onClick={() => setDetailsOpen(true)}
+              className="cursor-pointer rounded font-semibold text-content-brand outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+            >
+              Details
+            </BaseButton>
+          </p>
         </div>
       </div>
 
-      <div className="mt-auto flex flex-col gap-3 p-4">
+      <div className="mt-auto flex flex-col gap-3 px-4 pt-4 pb-[max(1rem,var(--safe-bottom))]">
+        {/* Agreement sits above the button so it's read before tapping. */}
+        <p className="text-center text-[12px] leading-4 text-content-secondary">
+          By tapping Get started, you agree to the{" "}
+          <a
+            href={privacyPolicyUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+          >
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a
+            href={termsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+          >
+            Terms &amp; Conditions
+          </a>
+        </p>
         <Button
           disabled={!isValid}
           onClick={() => {
@@ -81,6 +112,43 @@ export default function OnboardingMobile() {
           Get started
         </Button>
       </div>
+
+      <BottomSheet
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        title="Offers and updates"
+      >
+        <div className="flex flex-col gap-5 pb-[var(--safe-bottom)]">
+          <p className="text-[14px] leading-5 text-content-secondary">
+            {MARKETING_FULL}
+          </p>
+          <p className="text-[14px] leading-5 text-content-secondary">
+            This consent is voluntary and is not a condition for using LazyPay
+            services. I can withdraw my consent at any time through my
+            communication preferences in the app.
+          </p>
+          {/* The sheet's answer sets the checkbox. */}
+          <div className="flex flex-col gap-3">
+            <Button
+              onClick={() => {
+                setMarketing(true);
+                setDetailsOpen(false);
+              }}
+            >
+              I agree
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setMarketing(false);
+                setDetailsOpen(false);
+              }}
+            >
+              I disagree
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 }
