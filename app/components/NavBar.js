@@ -1,5 +1,6 @@
 "use client";
 
+import { Progress } from "@base-ui/react/progress";
 import { IconArrowLeft } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,8 @@ import { useRouter } from "next/navigation";
  * its own heading. Pass `background` (a bg-* class) to match a tinted page.
  * Pass `action` to put a control (e.g. an icon button) at the right end.
  * Pass `showBack={false}` for a screen with no way back (title only).
+ * Pass `progress={{ value, max }}` on a multi-step screen to draw a thin
+ * progress bar along the bottom edge (it replaces the bottom border).
  * Sticks to the top of the mobile frame.
  */
 export default function NavBar({
@@ -22,6 +25,7 @@ export default function NavBar({
   background = "bg-background-primary",
   action,
   showBack = true,
+  progress,
 }) {
   const router = useRouter();
 
@@ -31,7 +35,7 @@ export default function NavBar({
   return (
     <header
       className={`sticky top-0 z-10 flex items-center gap-4 ${background} px-5 py-4 ${
-        title ? "border-b border-border-primary" : ""
+        title && !progress ? "border-b border-border-primary" : ""
       }`}
     >
       {!showBack ? null : backHref ? (
@@ -55,6 +59,19 @@ export default function NavBar({
       )}
       {action && (
         <div className="ml-auto flex shrink-0 items-center">{action}</div>
+      )}
+      {progress && (
+        <Progress.Root
+          value={progress.value}
+          max={progress.max}
+          aria-label="Steps done"
+          getAriaValueText={() => `${progress.value} of ${progress.max} done`}
+          className="absolute inset-x-0 bottom-0"
+        >
+          <Progress.Track className="h-0.5 overflow-hidden bg-border-primary">
+            <Progress.Indicator className="h-full bg-background-postive transition-[width] duration-300 ease-out" />
+          </Progress.Track>
+        </Progress.Root>
       )}
     </header>
   );

@@ -1,12 +1,10 @@
 "use client";
 
 import { Accordion } from "@base-ui/react/accordion";
-import { Button as BaseButton } from "@base-ui/react/button";
 import { Collapsible } from "@base-ui/react/collapsible";
 import {
   IconChecklist,
   IconChevronDown,
-  IconRefresh,
   IconReportAnalytics,
   IconShieldLock,
   IconUserCheck,
@@ -28,6 +26,7 @@ import {
   userConsentsUrl,
 } from "../../content/payuFinance";
 import { CardIcon, ConsentCard, StatusBadge } from "../ConsentCards";
+import NavProgress from "../NavProgress";
 
 // Variant: three PayU Finance documents. Same checklist as
 // /privacy-review/documents-consents, with three cards in order: the PayU
@@ -224,6 +223,7 @@ export default function Page() {
 
   const docsDone = documents.every((d) => progress[d.id].accepted);
   const declared = docsDone && declarations.every((d) => ticks[d.id]);
+  const total = documents.length + 1;
   const doneCount =
     documents.filter((d) => progress[d.id].accepted).length + Number(declared);
 
@@ -251,17 +251,8 @@ export default function Page() {
         title="Review and confirm"
         backHref="/onboarding"
         background="bg-background-secondary"
-        action={
-          doneCount > 0 && (
-            <BaseButton
-              aria-label="Reset consents"
-              onClick={reset}
-              className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-            >
-              <IconRefresh size={22} stroke={2} aria-hidden="true" />
-            </BaseButton>
-          )
-        }
+        progress={{ value: doneCount, max: total }}
+        action={<NavProgress done={doneCount} total={total} onReset={reset} />}
       />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-[max(1rem,var(--safe-bottom))]">

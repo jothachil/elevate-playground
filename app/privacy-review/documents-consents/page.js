@@ -1,25 +1,43 @@
 "use client";
 
 import { Accordion } from "@base-ui/react/accordion";
-import { Button as BaseButton } from "@base-ui/react/button";
-import { IconRefresh } from "@tabler/icons-react";
+import { IconSpeakerphone } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
+import {
+  marketingConsentsSections,
+  marketingConsentsTitle,
+  marketingConsentsUrl,
+} from "../../content/marketingConsents";
 import { ConsentCard, consentDocuments } from "../ConsentCards";
+import NavProgress from "../NavProgress";
 
-// Variant: T&C + Privacy Policy. Same checklist as
-// /privacy-review/documents-otp-no-order, but the first card is the Terms &
-// Conditions and the second the Privacy Policy. Each card shows its
+// Variant: T&C + marketing consents. Same checklist as
+// /privacy-review/documents-otp (without the order card), but the first card is the Terms &
+// Conditions and the second the marketing consents. Each card shows its
 // document a section at a time and a slide-to-accept walks through them.
-// The Privacy Policy unlocks once the T&C is accepted.
+// The marketing consents unlock once the T&C is accepted.
 
-const [TERMS, PRIVACY] = consentDocuments;
+const [TERMS] = consentDocuments;
+
+const MARKETING = {
+  id: "marketing",
+  name: "marketing consents",
+  title: "Marketing consents",
+  subtitle: "Offers and updates from LazyPay",
+  previewTitle: marketingConsentsTitle,
+  sections: marketingConsentsSections,
+  icon: IconSpeakerphone,
+  href: marketingConsentsUrl,
+};
+
+const cards = [TERMS, MARKETING];
 
 const initialProgress = {
   [TERMS.id]: { position: 0, page: 0, accepted: false },
-  [PRIVACY.id]: { position: 0, page: 0, accepted: false },
+  [MARKETING.id]: { position: 0, page: 0, accepted: false },
 };
 
 export default function Page() {
@@ -31,20 +49,18 @@ export default function Page() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const termsDone = progress[TERMS.id].accepted;
-  const doneCount = consentDocuments.filter(
-    (d) => progress[d.id].accepted,
-  ).length;
-  const allDone = doneCount === consentDocuments.length;
+  const doneCount = cards.filter((d) => progress[d.id].accepted).length;
+  const allDone = doneCount === cards.length;
 
   const update = (id, patch) =>
     setProgress((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
 
   const accept = (id) => {
     update(id, { accepted: true });
-    // T&C accepted: open the Privacy Policy. Both done: collapse.
-    const next = id === TERMS.id && !progress[PRIVACY.id].accepted;
+    // T&C accepted: open the marketing consents. Both done: collapse.
+    const next = id === TERMS.id && !progress[MARKETING.id].accepted;
     timers.current.push(
-      setTimeout(() => setOpen(next ? [PRIVACY.id] : []), 600),
+      setTimeout(() => setOpen(next ? [MARKETING.id] : []), 600),
     );
   };
 
@@ -61,16 +77,9 @@ export default function Page() {
         title="Review and confirm"
         backHref="/onboarding"
         background="bg-background-secondary"
+        progress={{ value: doneCount, max: cards.length }}
         action={
-          doneCount > 0 && (
-            <BaseButton
-              aria-label="Reset consents"
-              onClick={reset}
-              className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-            >
-              <IconRefresh size={22} stroke={2} aria-hidden="true" />
-            </BaseButton>
-          )
+          <NavProgress done={doneCount} total={cards.length} onReset={reset} />
         }
       />
 
@@ -89,12 +98,12 @@ export default function Page() {
             onAccept={() => accept(TERMS.id)}
           />
           <ConsentCard
-            doc={PRIVACY}
-            state={progress[PRIVACY.id]}
+            doc={MARKETING}
+            state={progress[MARKETING.id]}
             locked={!termsDone}
             lockedHint="Accept the T&C first"
-            onChange={(patch) => update(PRIVACY.id, patch)}
-            onAccept={() => accept(PRIVACY.id)}
+            onChange={(patch) => update(MARKETING.id, patch)}
+            onAccept={() => accept(MARKETING.id)}
           />
         </Accordion.Root>
       </div>
@@ -103,7 +112,7 @@ export default function Page() {
         <p className="text-center text-xss/4 text-content-secondary">
           {allDone
             ? "All done"
-            : `Accept the T&C and Privacy Policy · ${doneCount} of 2 done`}
+            : `Accept the T&C and marketing consents · ${doneCount} of 2 done`}
         </p>
         <Button
           disabled={!allDone}

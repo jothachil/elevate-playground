@@ -8,10 +8,8 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconCircleCheckFilled,
   IconFileInvoice,
   IconFileText,
-  IconRefresh,
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
@@ -20,6 +18,7 @@ import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import SlideToAccept from "../../components/SlideToAccept";
 import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
+import NavProgress from "../NavProgress";
 import { PolicyBody, PolicyScroll } from "../shared";
 
 // pdf.js needs the browser, so the viewer skips server rendering.
@@ -53,17 +52,12 @@ const pagerButton =
 
 function StatusBadge({ reviewed }) {
   return reviewed ? (
-    <span className="flex shrink-0 items-center gap-1 rounded-full bg-background-light-postive py-1 pr-2.5 pl-1.5 text-xss/4 font-semibold text-content-primary">
-      <IconCircleCheckFilled
-        size={16}
-        aria-hidden="true"
-        className="text-content-postive"
-      />
-      Reviewed
+    <span className="shrink-0 rounded-full bg-background-light-postive px-2.5 py-1 text-xss/4 font-semibold text-content-primary">
+      Accepted
     </span>
   ) : (
     <span className="shrink-0 rounded-full bg-background-secondary px-2.5 py-1 text-xss/4 font-semibold text-content-secondary">
-      To review
+      To accept
     </span>
   );
 }
@@ -129,16 +123,13 @@ export default function DocumentsReview({
         backHref="/onboarding"
         showBack={showBack}
         background="bg-background-secondary"
+        progress={{ value: reviewedCount, max: documents.length }}
         action={
-          reviewedCount > 0 && (
-            <BaseButton
-              aria-label="Reset consents"
-              onClick={resetConsents}
-              className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-            >
-              <IconRefresh size={22} stroke={2} aria-hidden="true" />
-            </BaseButton>
-          )
+          <NavProgress
+            done={reviewedCount}
+            total={documents.length}
+            onReset={resetConsents}
+          />
         }
       />
 
@@ -302,7 +293,7 @@ export default function DocumentsReview({
                       accepted={done}
                       onAccept={() => accept(doc)}
                       label="Slide to accept"
-                      acceptedLabel="Reviewed"
+                      acceptedLabel="Accepted"
                       getStepLabel={(p) =>
                         `${isPdf ? "Page" : "Section"} ${p + 1} of ${N}`
                       }

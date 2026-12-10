@@ -12,47 +12,55 @@ import { debugFlags } from "../state/debugFlags";
 
 // Register each screen of your prototype here so you can jump straight to it.
 // Pages are grouped by the product surface they belong to.
-const homePage = { id: "home", path: "/" };
+const homePage = { name: "Home", path: "/" };
 
 const debugSections = [
   {
     title: "LP",
     pages: [
-      { id: "onboarding", path: "/onboarding" },
+      { name: "Mobile number", path: "/onboarding" },
       {
-        id: "privacy-docs-consents",
+        name: "T&C + marketing consents",
         path: "/privacy-review/documents-consents",
       },
-      { id: "onboarding-otp", path: "/onboarding/otp" },
-      { id: "onboarding-pan", path: "/onboarding/pan" },
-      {
-        id: "privacy-docs-payu-consents",
-        path: "/privacy-review/documents-payu-consents",
-      },
-      { id: "privacy-docs", path: "/privacy-review/documents" },
+      { name: "Verify OTP", path: "/onboarding/otp" },
+      { name: "PAN + privacy policy + user consents", path: "/onboarding/pan" },
+      { name: "KFS + MITC", path: "/privacy-review/documents" },
     ],
   },
   {
     title: "Checkout Web",
     pages: [
-      { id: "privacy-docs-otp", path: "/privacy-review/documents-otp" },
       {
-        id: "privacy-docs-otp-no-order",
-        path: "/privacy-review/documents-otp-no-order",
+        name: "KFS + MITC",
+        path: "/privacy-review/documents-kfs-mitc",
+      },
+      {
+        name: "Order + utilisation advice + OTP",
+        path: "/privacy-review/documents-otp",
       },
     ],
   },
   {
     title: "Meesho",
     pages: [
-      { id: "privacy-docs-user", path: "/privacy-review/documents-user" },
+      {
+        name: "KYC details + MITC + KFS",
+        path: "/privacy-review/documents-user",
+      },
     ],
   },
   {
     title: "Xpress",
     pages: [
-      { id: "privacy-docs-kfs-otp", path: "/privacy-review/documents-kfs-otp" },
-      { id: "privacy-docs-payu", path: "/privacy-review/documents-payu" },
+      {
+        name: "T&C + insurance + KFS + loan agreement + OTP",
+        path: "/privacy-review/documents-kfs-otp",
+      },
+      {
+        name: "Privacy policy + consents + bureau T&C + declarations",
+        path: "/privacy-review/documents-payu",
+      },
     ],
   },
   {
@@ -60,27 +68,36 @@ const debugSections = [
     title: "Archive",
     collapsible: true,
     pages: [
-      { id: "onboarding-slide", path: "/onboarding/slide" },
-      { id: "onboarding-sheet", path: "/onboarding/consent-sheet" },
-      { id: "onboarding-two-sliders", path: "/onboarding/two-sliders" },
-      { id: "privacy-window", path: "/privacy-review/window" },
+      {
+        name: "Mobile number + slide through privacy policy",
+        path: "/onboarding/slide",
+      },
+      {
+        name: "Mobile number + consent sheet",
+        path: "/onboarding/consent-sheet",
+      },
+      {
+        name: "Mobile number + T&C and privacy sliders",
+        path: "/onboarding/two-sliders",
+      },
+      { name: "Privacy policy in a window", path: "/privacy-review/window" },
     ],
   },
 ];
 
-function DebugPageLink({ id, path, active }) {
+function DebugPageLink({ name, path, active }) {
   return (
     <Link
       href={path}
+      title={path}
       aria-current={active ? "page" : undefined}
-      className={`grid grid-cols-[72px_1fr_52px] items-center gap-2 rounded-lg border px-2 py-2 text-[11px] leading-4 transition-colors ${
+      className={`grid grid-cols-[1fr_52px] items-center gap-2 rounded-lg border px-2 py-2 text-[11px] leading-4 transition-colors ${
         active
           ? "border-zinc-950 bg-zinc-950 text-white"
           : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
       }`}
     >
-      <span className="truncate font-semibold">{id}</span>
-      <span className="truncate font-mono">{path}</span>
+      <span className="truncate font-semibold">{name}</span>
       <span
         className={`text-right font-mono uppercase ${
           active ? "text-white/70" : "text-zinc-400"

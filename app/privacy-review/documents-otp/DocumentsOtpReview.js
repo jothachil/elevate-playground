@@ -8,11 +8,9 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconCircleCheckFilled,
   IconFileInvoice,
   IconLock,
   IconMessage2Check,
-  IconRefresh,
   IconShoppingBag,
 } from "@tabler/icons-react";
 import { useAtomValue } from "jotai";
@@ -26,6 +24,7 @@ import SlideToAccept from "../../components/SlideToAccept";
 import { debugFlagAtoms } from "../../state/debugFlags";
 import { ConsentCard } from "../ConsentCards";
 import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
+import NavProgress from "../NavProgress";
 
 // pdf.js needs the browser, so the viewer skips server rendering.
 const PdfPageView = dynamic(() => import("../PdfPageView"), { ssr: false });
@@ -87,19 +86,14 @@ const triggerClass =
 const panelClass =
   "h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0";
 
-function StatusBadge({ done, doneLabel, todoLabel }) {
+function StatusBadge({ done }) {
   return done ? (
-    <span className="flex shrink-0 items-center gap-1 rounded-full bg-background-light-postive py-1 pr-2.5 pl-1.5 text-xss/4 font-semibold text-content-primary">
-      <IconCircleCheckFilled
-        size={16}
-        aria-hidden="true"
-        className="text-content-postive"
-      />
-      {doneLabel}
+    <span className="shrink-0 rounded-full bg-background-light-postive px-2.5 py-1 text-xss/4 font-semibold text-content-primary">
+      Accepted
     </span>
   ) : (
     <span className="shrink-0 rounded-full bg-background-secondary px-2.5 py-1 text-xss/4 font-semibold text-content-secondary">
-      {todoLabel}
+      To accept
     </span>
   );
 }
@@ -304,7 +298,7 @@ function DocumentItem({ doc, state, onChange, onPage, onAccept, onExpand }) {
               {doc.subtitle}
             </span>
           </span>
-          <StatusBadge done={done} doneLabel="Reviewed" todoLabel="To review" />
+          <StatusBadge done={done} />
           <Chevron />
         </Accordion.Trigger>
       </Accordion.Header>
@@ -370,7 +364,7 @@ function DocumentItem({ doc, state, onChange, onPage, onAccept, onExpand }) {
             accepted={done}
             onAccept={onAccept}
             label="Slide to accept"
-            acceptedLabel="Reviewed"
+            acceptedLabel="Accepted"
             getStepLabel={(p) => `Page ${p + 1} of ${pages}`}
             ariaLabel={`Slide to review and accept the ${doc.title}`}
           />
@@ -501,32 +495,8 @@ export default function DocumentsOtpReview({
         title="Review and confirm"
         backHref="/onboarding"
         background="bg-background-secondary"
-        action={
-          (doneCount > 0 || !footer) && (
-            <div className="flex items-center gap-3">
-              {/* Without the bottom bar, progress shows here instead. */}
-              {!footer && (
-                <span className="rounded-full bg-background-primary px-2.5 py-1 text-xss/4 font-semibold text-content-primary tabular-nums">
-                  <span aria-hidden="true">
-                    {doneCount}/{total}
-                  </span>
-                  <span className="sr-only">
-                    {doneCount} of {total} done
-                  </span>
-                </span>
-              )}
-              {doneCount > 0 && (
-                <BaseButton
-                  aria-label="Reset consents"
-                  onClick={reset}
-                  className="-m-2 inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-content-primary outline-none transition-colors hover:bg-background-pressed-secondary-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-                >
-                  <IconRefresh size={22} stroke={2} aria-hidden="true" />
-                </BaseButton>
-              )}
-            </div>
-          )
-        }
+        progress={{ value: doneCount, max: total }}
+        action={<NavProgress done={doneCount} total={total} onReset={reset} />}
       />
 
       <div
@@ -603,13 +573,7 @@ export default function DocumentsOtpReview({
                         : "Accept the documents first"}
                   </span>
                 </span>
-                {docsDone && (
-                  <StatusBadge
-                    done={verified}
-                    doneLabel="Verified"
-                    todoLabel="To verify"
-                  />
-                )}
+                {docsDone && <StatusBadge done={verified} />}
                 <Chevron />
               </Accordion.Trigger>
             </Accordion.Header>

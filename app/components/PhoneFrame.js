@@ -42,7 +42,7 @@ export const statusBarByRoute = [
     background: "bg-background-secondary",
   },
   {
-    match: "/privacy-review/documents-otp-no-order",
+    match: "/privacy-review/documents-kfs-mitc",
     background: "bg-background-secondary",
   },
   {
@@ -61,10 +61,7 @@ export const statusBarByRoute = [
     match: "/privacy-review/documents-payu",
     background: "bg-background-secondary",
   },
-  {
-    match: "/privacy-review/documents-payu-consents",
-    background: "bg-background-secondary",
-  },
+  { match: "/onboarding/pan", background: "bg-background-secondary" },
 ];
 
 const defaultStatusBar = { background: "bg-background-primary" };
