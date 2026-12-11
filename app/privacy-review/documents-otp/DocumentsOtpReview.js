@@ -21,6 +21,7 @@ import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import OTPField from "../../components/OTPField";
 import SlideToAccept from "../../components/SlideToAccept";
+import DesktopShell from "../../desktop/DesktopShell";
 import { debugFlagAtoms } from "../../state/debugFlags";
 import { ConsentCard } from "../ConsentCards";
 import DocumentFullscreen, { DownloadButton } from "../DocumentFullscreen";
@@ -391,6 +392,8 @@ export default function DocumentsOtpReview({
   summary = "transaction",
   documents = [UTILISATION_ADVICE],
   footer = true,
+  desktop = false,
+  backHref = "/onboarding",
 }) {
   const [open, setOpen] = useState([documents[0].id]);
   const [docs, setDocs] = useState(() => freshDocs(documents));
@@ -489,11 +492,192 @@ export default function DocumentsOtpReview({
   const readerDoc = documents.find((d) => d.id === reader) ?? documents[0];
   const single = documents.length === 1;
 
+  const content = (
+    <>
+      {summary === "transaction" && <TransactionSummary />}
+      <Accordion.Root
+        value={open}
+        onValueChange={setOpen}
+        multiple={false}
+        className="flex flex-col gap-3"
+      >
+        {documents.map((doc, i) =>
+          // A document with `sections` (a T&C) is read a section at a
+          // time; one with a `pdf` is read a page at a time.
+          doc.sections ? (
+            <ConsentCard
+              key={doc.id}
+              doc={doc}
+              state={{
+                position: docs[doc.id].pos,
+                page: docs[doc.id].page,
+                accepted: docs[doc.id].done,
+              }}
+              locked={false}
+              onChange={({ position, page }) =>
+                update(doc.id, { pos: position ?? docs[doc.id].pos, page })
+              }
+              onAccept={() => accept(i)}
+            />
+          ) : (
+            <DocumentItem
+              key={doc.id}
+              doc={doc}
+              state={docs[doc.id]}
+              onChange={(patch) => update(doc.id, patch)}
+              onAccept={() => accept(i)}
+              onPage={(p) => goTo(doc.id, p)}
+              onExpand={() => setExpanded(doc.id)}
+            />
+          ),
+        )}
+
+        {/* Last — OTP confirmation, unlocked by accepting every document */}
+        <Accordion.Item
+          value="otp"
+          disabled={!docsDone}
+          className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
+        >
+          <Accordion.Header render={(props) => <h2 {...props} />}>
+            <Accordion.Trigger className={triggerClass}>
+              <CardIcon
+                done={verified}
+                locked={!docsDone}
+                icon={IconMessage2Check}
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span
+                  className={`text-sm/6 font-bold ${
+                    docsDone ? "text-content-primary" : "text-content-tertiary"
+                  }`}
+                >
+                  Confirm with OTP
+                </span>
+                <span className="text-xss/4 text-content-secondary">
+                  {docsDone
+                    ? "Sign your consent"
+                    : single
+                      ? `Accept the ${documents[0].title.toLowerCase()} first`
+                      : "Accept the documents first"}
+                </span>
+              </span>
+              {docsDone && <StatusBadge done={verified} />}
+              <Chevron />
+            </Accordion.Trigger>
+          </Accordion.Header>
+
+          <Accordion.Panel className={panelClass}>
+            <div className="flex flex-col items-center gap-4 px-4 pt-1 pb-5">
+              <p className="text-center text-xs/5 text-content-secondary">
+                Enter the 6-digit code sent to{" "}
+                <span className="font-semibold text-content-primary">
+                  +91 ••••• •3210
+                </span>
+              </p>
+
+              <OTPField
+                value={code}
+                onChange={changeCode}
+                length={OTP_LENGTH}
+                status={
+                  otpStatus === "error" || otpStatus === "verified"
+                    ? otpStatus
+                    : null
+                }
+                error="That code didn’t match. Check it and try again."
+                label="One-time passcode sent to your phone"
+                className="flex flex-col items-center [&_input]:h-14 [&_input]:w-11 [&_input]:disabled:bg-background-secondary"
+              />
+
+              <p
+                aria-live="polite"
+                className="flex min-h-5 items-center gap-1.5 text-xs/5"
+              >
+                {otpStatus === "verifying" && (
+                  <>
+                    <span className="size-3.5 animate-spin rounded-full border-2 border-border-primary border-t-content-brand" />
+                    <span className="text-content-secondary">Verifying…</span>
+                  </>
+                )}
+                {verified && (
+                  <span className="font-semibold text-content-postive">
+                    Consent confirmed
+                  </span>
+                )}
+                {!otpStatus || otpStatus === "error" ? (
+                  resendIn > 0 ? (
+                    <span className="text-content-secondary tabular-nums">
+                      Resend code in 0:{String(resendIn).padStart(2, "0")}
+                    </span>
+                  ) : (
+                    <BaseButton
+                      onClick={resend}
+                      className="cursor-pointer rounded font-semibold text-content-brand outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+                    >
+                      Resend code
+                    </BaseButton>
+                  )
+                ) : null}
+              </p>
+            </div>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>
+    </>
+  );
+
+  const footerContent = (
+    <>
+      <p className="text-center text-xss/4 text-content-secondary">
+        {allDone
+          ? "All done"
+          : `${
+              single ? "Accept the advice" : "Accept the documents"
+            } and confirm with OTP · ${doneCount} of ${total} done`}
+      </p>
+      <Button disabled={!allDone}>Continue</Button>
+    </>
+  );
+
+  const fullscreen = (
+    <DocumentFullscreen
+      open={expanded !== null}
+      onOpenChange={(o) => !o && setExpanded(null)}
+      file={readerDoc.pdf}
+      title={readerDoc.title}
+      page={docs[readerDoc.id].page}
+      pages={docs[readerDoc.id].pages}
+      onPageChange={(p) => goTo(readerDoc.id, p)}
+    />
+  );
+
+  if (desktop) {
+    return (
+      <DesktopShell
+        backHref={backHref}
+        title="Review and confirm"
+        subtitle={
+          single
+            ? "Accept the advice and confirm with OTP"
+            : "Accept the documents and confirm with OTP"
+        }
+        progress={{ value: doneCount, max: total }}
+        action={<NavProgress done={doneCount} total={total} onReset={reset} />}
+      >
+        <div className="flex flex-col gap-4">{content}</div>
+        {footer && (
+          <div className="flex flex-col gap-3 pt-3">{footerContent}</div>
+        )}
+        {fullscreen}
+      </DesktopShell>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background-secondary">
       <NavBar
         title="Review and confirm"
-        backHref="/onboarding"
+        backHref={backHref}
         background="bg-background-secondary"
         progress={{ value: doneCount, max: total }}
         action={<NavProgress done={doneCount} total={total} onReset={reset} />}
@@ -504,161 +688,16 @@ export default function DocumentsOtpReview({
           footer ? "pb-4" : "pb-[max(1rem,var(--safe-bottom))]"
         }`}
       >
-        {summary === "transaction" && <TransactionSummary />}
-        <Accordion.Root
-          value={open}
-          onValueChange={setOpen}
-          multiple={false}
-          className="flex flex-col gap-3"
-        >
-          {documents.map((doc, i) =>
-            // A document with `sections` (a T&C) is read a section at a
-            // time; one with a `pdf` is read a page at a time.
-            doc.sections ? (
-              <ConsentCard
-                key={doc.id}
-                doc={doc}
-                state={{
-                  position: docs[doc.id].pos,
-                  page: docs[doc.id].page,
-                  accepted: docs[doc.id].done,
-                }}
-                locked={false}
-                onChange={({ position, page }) =>
-                  update(doc.id, { pos: position ?? docs[doc.id].pos, page })
-                }
-                onAccept={() => accept(i)}
-              />
-            ) : (
-              <DocumentItem
-                key={doc.id}
-                doc={doc}
-                state={docs[doc.id]}
-                onChange={(patch) => update(doc.id, patch)}
-                onAccept={() => accept(i)}
-                onPage={(p) => goTo(doc.id, p)}
-                onExpand={() => setExpanded(doc.id)}
-              />
-            ),
-          )}
-
-          {/* Last — OTP confirmation, unlocked by accepting every document */}
-          <Accordion.Item
-            value="otp"
-            disabled={!docsDone}
-            className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
-          >
-            <Accordion.Header render={(props) => <h2 {...props} />}>
-              <Accordion.Trigger className={triggerClass}>
-                <CardIcon
-                  done={verified}
-                  locked={!docsDone}
-                  icon={IconMessage2Check}
-                />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span
-                    className={`text-sm/6 font-bold ${
-                      docsDone
-                        ? "text-content-primary"
-                        : "text-content-tertiary"
-                    }`}
-                  >
-                    Confirm with OTP
-                  </span>
-                  <span className="text-xss/4 text-content-secondary">
-                    {docsDone
-                      ? "Sign your consent"
-                      : single
-                        ? `Accept the ${documents[0].title.toLowerCase()} first`
-                        : "Accept the documents first"}
-                  </span>
-                </span>
-                {docsDone && <StatusBadge done={verified} />}
-                <Chevron />
-              </Accordion.Trigger>
-            </Accordion.Header>
-
-            <Accordion.Panel className={panelClass}>
-              <div className="flex flex-col items-center gap-4 px-4 pt-1 pb-5">
-                <p className="text-center text-xs/5 text-content-secondary">
-                  Enter the 6-digit code sent to{" "}
-                  <span className="font-semibold text-content-primary">
-                    +91 ••••• •3210
-                  </span>
-                </p>
-
-                <OTPField
-                  value={code}
-                  onChange={changeCode}
-                  length={OTP_LENGTH}
-                  status={
-                    otpStatus === "error" || otpStatus === "verified"
-                      ? otpStatus
-                      : null
-                  }
-                  error="That code didn’t match. Check it and try again."
-                  label="One-time passcode sent to your phone"
-                  className="flex flex-col items-center [&_input]:h-14 [&_input]:w-11 [&_input]:disabled:bg-background-secondary"
-                />
-
-                <p
-                  aria-live="polite"
-                  className="flex min-h-5 items-center gap-1.5 text-xs/5"
-                >
-                  {otpStatus === "verifying" && (
-                    <>
-                      <span className="size-3.5 animate-spin rounded-full border-2 border-border-primary border-t-content-brand" />
-                      <span className="text-content-secondary">Verifying…</span>
-                    </>
-                  )}
-                  {verified && (
-                    <span className="font-semibold text-content-postive">
-                      Consent confirmed
-                    </span>
-                  )}
-                  {!otpStatus || otpStatus === "error" ? (
-                    resendIn > 0 ? (
-                      <span className="text-content-secondary tabular-nums">
-                        Resend code in 0:{String(resendIn).padStart(2, "0")}
-                      </span>
-                    ) : (
-                      <BaseButton
-                        onClick={resend}
-                        className="cursor-pointer rounded font-semibold text-content-brand outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
-                      >
-                        Resend code
-                      </BaseButton>
-                    )
-                  ) : null}
-                </p>
-              </div>
-            </Accordion.Panel>
-          </Accordion.Item>
-        </Accordion.Root>
+        {content}
       </div>
 
       {footer && (
         <div className="flex flex-col gap-3 border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
-          <p className="text-center text-xss/4 text-content-secondary">
-            {allDone
-              ? "All done"
-              : `${
-                  single ? "Accept the advice" : "Accept the documents"
-                } and confirm with OTP · ${doneCount} of ${total} done`}
-          </p>
-          <Button disabled={!allDone}>Continue</Button>
+          {footerContent}
         </div>
       )}
 
-      <DocumentFullscreen
-        open={expanded !== null}
-        onOpenChange={(o) => !o && setExpanded(null)}
-        file={readerDoc.pdf}
-        title={readerDoc.title}
-        page={docs[readerDoc.id].page}
-        pages={docs[readerDoc.id].pages}
-        onPageChange={(p) => goTo(readerDoc.id, p)}
-      />
+      {fullscreen}
     </div>
   );
 }

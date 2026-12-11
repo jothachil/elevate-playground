@@ -55,10 +55,15 @@ Already wired up in `app/components/`:
 | `RadioField.js`             | Radio + Radio Group                                   |
 | `TabsField.js`              | Tabs                                                  |
 | `Toast.js`                  | Toast (createToastManager)                            |
-| `BottomSheet.js`            | Drawer (swipeDirection down)                          |
+| `BottomSheet.js`            | Drawer (swipeDirection down); Dialog on desktop       |
 | `DebugNavigationSidebar.js` | Tabs + Switch                                         |
 | `NavBar.js`                 | none — plain layout bar (uses `next/navigation`)      |
 | `PhoneFrame.js`             | none — dev-only device frame (mounted in `layout.js`) |
+
+Desktop screens live under `app/desktop/*`. `PhoneFrame` renders those routes
+without the device frame, and they wrap their content in
+`app/desktop/DesktopShell.js` (LazyPay header, Back, step bar, title). Shared
+screens take a `desktop` prop to switch to that layout.
 
 # Styling conventions
 

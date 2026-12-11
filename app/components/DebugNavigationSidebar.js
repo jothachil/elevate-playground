@@ -39,6 +39,11 @@ const debugSections = [
         name: "Order + utilisation advice + OTP",
         path: "/privacy-review/documents-otp",
       },
+      { name: "Desktop · KFS + MITC", path: "/desktop/checkout/kfs-mitc" },
+      {
+        name: "Desktop · Order + utilisation advice + OTP",
+        path: "/desktop/checkout/documents-otp",
+      },
     ],
   },
   {

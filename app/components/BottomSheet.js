@@ -1,7 +1,9 @@
 "use client";
 
+import { Dialog } from "@base-ui/react/dialog";
 import { Drawer } from "@base-ui/react/drawer";
-import { usePortalContainer } from "./PhoneFrame";
+import { IconX } from "@tabler/icons-react";
+import { useIsDesktop, usePortalContainer } from "./PhoneFrame";
 
 /**
  * Bottom sheet — a drawer pinned to the bottom that swipes down to dismiss.
@@ -18,6 +20,9 @@ import { usePortalContainer } from "./PhoneFrame";
  * hidden (the Figma sheet is a bare body slot). `description` is optional.
  * `surface="secondary"` gives the sheet a grey background, for sheets that
  * hold white cards. `titleSize="lg"` uses the 24/32 sheet heading.
+ *
+ * On a desktop screen (/desktop/*) the same sheet opens as a centred modal
+ * dialog with a close button instead.
  */
 export default function BottomSheet({
   open,
@@ -31,6 +36,53 @@ export default function BottomSheet({
   children,
 }) {
   const container = usePortalContainer();
+  const desktop = useIsDesktop();
+
+  const titleClass = titleHidden
+    ? "sr-only"
+    : titleSize === "lg"
+      ? "text-[24px] leading-8 font-bold text-content-primary"
+      : "text-[18px] leading-6 font-bold text-content-primary";
+  const surfaceClass =
+    surface === "secondary"
+      ? "bg-background-secondary"
+      : "bg-background-primary";
+
+  if (desktop) {
+    return (
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        {trigger && <Dialog.Trigger render={trigger} />}
+        <Dialog.Portal container={container}>
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-background-overlay transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+          <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-6">
+            <Dialog.Popup className="relative w-full max-w-[480px] outline-none transition-[opacity,transform] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+              {/* Close sits outside the panel, above its top-right corner. */}
+              <Dialog.Close
+                aria-label="Close"
+                className="absolute -top-12 right-0 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-background-primary text-content-primary shadow-md outline-none transition-colors hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected"
+              >
+                <IconX size={18} stroke={2} aria-hidden="true" />
+              </Dialog.Close>
+              <div
+                className={`flex max-h-[80vh] flex-col overflow-y-auto rounded-2xl shadow-xl ${surfaceClass}`}
+              >
+                <Dialog.Title className={`px-6 pt-6 ${titleClass}`}>
+                  {title}
+                </Dialog.Title>
+                {description && (
+                  <Dialog.Description className="px-6 pt-1 text-xs text-content-secondary">
+                    {description}
+                  </Dialog.Description>
+                )}
+                <div className="p-6">{children}</div>
+              </div>
+            </Dialog.Popup>
+          </Dialog.Viewport>
+        </Dialog.Portal>
+      </Dialog.Root>
+    );
+  }
+
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="down">
       {trigger && <Drawer.Trigger render={trigger} />}

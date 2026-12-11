@@ -78,15 +78,34 @@ export function getStatusBar(pathname) {
 }
 
 const PortalContainerContext = createContext(null);
+const DesktopContext = createContext(false);
 
 /** Ref to the in-phone portal layer, for a Base UI Portal's `container`. */
 export function usePortalContainer() {
   return useContext(PortalContainerContext);
 }
 
+/** True on a desktop screen (/desktop/*), which has no device frame. */
+export function useIsDesktop() {
+  return useContext(DesktopContext);
+}
+
 export default function PhoneFrame({ children }) {
   const portalRef = useRef(null);
-  const statusBar = getStatusBar(usePathname());
+  const pathname = usePathname();
+  const statusBar = getStatusBar(pathname);
+
+  // Desktop screens (/desktop/*) fill the browser window: no device frame.
+  if (pathname.startsWith("/desktop/")) {
+    return (
+      <DesktopContext.Provider value={true}>
+        <PortalContainerContext.Provider value={portalRef}>
+          {children}
+          <div ref={portalRef} />
+        </PortalContainerContext.Provider>
+      </DesktopContext.Provider>
+    );
+  }
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-zinc-100 md:py-6">
