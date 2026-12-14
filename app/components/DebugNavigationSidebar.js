@@ -19,11 +19,6 @@ const debugSections = [
     title: "LP",
     pages: [
       { name: "Mobile number", path: "/onboarding" },
-      {
-        name: "T&C + marketing consents",
-        path: "/privacy-review/documents-consents",
-      },
-      { name: "Verify OTP", path: "/onboarding/otp" },
       { name: "PAN + privacy policy + user consents", path: "/onboarding/pan" },
       { name: "KFS + MITC", path: "/privacy-review/documents" },
     ],
@@ -73,6 +68,7 @@ const debugSections = [
     title: "Archive",
     collapsible: true,
     pages: [
+      { name: "Verify OTP", path: "/onboarding/otp" },
       {
         name: "Mobile number + slide through privacy policy",
         path: "/onboarding/slide",

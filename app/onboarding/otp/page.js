@@ -11,7 +11,7 @@ import { toast } from "../../components/Toast";
 import { onboardingMobileAtom } from "../../state/onboarding";
 
 // OTP manual entry (Figma: Onboarding › 10-2-4-OTP-Manual-Entry, node 9:6539).
-// Reached from "Continue" on /privacy-review/documents-consents. The code is
+// Reached from "Get started" on /onboarding. The code is
 // "sent" on arrival; a countdown runs until it can be resent.
 //
 // Prototype only: 000000 fails, any other 6-digit code verifies.
@@ -75,7 +75,7 @@ export default function OnboardingOtp() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <NavBar backHref="/privacy-review/documents-consents" />
+      <NavBar backHref="/onboarding" />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <header className="flex flex-col gap-2 px-4 py-2 text-center">

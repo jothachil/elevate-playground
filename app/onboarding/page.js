@@ -106,7 +106,7 @@ export default function OnboardingMobile() {
           disabled={!isValid}
           onClick={() => {
             saveMobile(mobile);
-            router.push("/privacy-review/documents-consents");
+            router.push("/onboarding/pan");
           }}
         >
           Get started
@@ -136,15 +136,6 @@ export default function OnboardingMobile() {
               }}
             >
               I agree
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setMarketing(false);
-                setDetailsOpen(false);
-              }}
-            >
-              I disagree
             </Button>
           </div>
         </div>

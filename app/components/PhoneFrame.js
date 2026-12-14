@@ -54,10 +54,6 @@ export const statusBarByRoute = [
     background: "bg-background-secondary",
   },
   {
-    match: "/privacy-review/documents-consents",
-    background: "bg-background-secondary",
-  },
-  {
     match: "/privacy-review/documents-payu",
     background: "bg-background-secondary",
   },

@@ -242,7 +242,7 @@ export default function PanForm() {
       <div className="border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
         <Button
           disabled={!allDone}
-          onClick={() => router.push("/onboarding/otp")}
+          onClick={() => router.push("/privacy-review/documents")}
         >
           Continue
         </Button>

@@ -29,7 +29,7 @@ import { CardIcon, ConsentCard, StatusBadge } from "../ConsentCards";
 import NavProgress from "../NavProgress";
 
 // Variant: three PayU Finance documents. Same checklist as
-// /privacy-review/documents-consents, with three cards in order: the PayU
+// /privacy-review/documents, with three cards in order: the PayU
 // Finance Privacy Policy, the user consents, and the CIBIL & Experian terms,
 // then one card with the PayU Payments consent and the household income
 // declaration, each with its own checkbox; "Accept and continue" there moves

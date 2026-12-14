@@ -27,7 +27,7 @@ import {
 import { PolicyBody, PolicyScroll } from "./shared";
 
 // The T&C and Privacy Policy consent cards, used by /onboarding/two-sliders
-// and /privacy-review/documents-consents. Render ConsentCard inside an
+// and the PayU Finance consent pages. Render ConsentCard inside an
 // Accordion.Root.
 
 export const consentDocuments = [
