@@ -6,6 +6,7 @@ import {
   IconChevronDown,
   IconHelpCircle,
   IconId,
+  IconReportAnalytics,
   IconShieldLock,
   IconUserCheck,
 } from "@tabler/icons-react";
@@ -16,6 +17,9 @@ import Button from "../../components/Button";
 import NavBar from "../../components/NavBar";
 import TextField from "../../components/TextField";
 import {
+  bureauTermsSections,
+  bureauTermsTitle,
+  bureauTermsUrl,
   payuPrivacySections,
   payuPrivacyTitle,
   payuPrivacyUrl,
@@ -28,13 +32,15 @@ import {
   ConsentCard,
   StatusBadge,
 } from "../../privacy-review/ConsentCards";
+import { DeclarationsSheet, noTicks } from "../../privacy-review/Declarations";
 import NavProgress from "../../privacy-review/NavProgress";
 
 // LP — PAN and consents as one checklist, like
 // /privacy-review/documents-kfs-otp. First a collapsible card to fill in the
-// PAN (field from Figma 3058:17801), then the PayU Finance Privacy Policy
-// and the user consents as slide-to-accept cards. Each card unlocks once the
-// one before it is done; progress shows as n/3 in the nav bar.
+// PAN (field from Figma 3058:17801), then the PayU Finance Privacy Policy,
+// the user consents and the CIBIL & Experian terms as slide-to-accept cards.
+// Each card unlocks once the one before it is done; progress shows as n/4 in
+// the nav bar. Continue opens a sheet with the optional declarations.
 
 const PAN_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
 
@@ -60,6 +66,17 @@ const documents = [
     icon: IconUserCheck,
     href: userConsentsUrl,
     lockedHint: "Accept the Privacy Policy first",
+  },
+  {
+    id: "bureau-terms",
+    name: "bureau terms",
+    title: "CIBIL & Experian T&C",
+    subtitle: "Fetching your credit report",
+    previewTitle: bureauTermsTitle,
+    sections: bureauTermsSections,
+    icon: IconReportAnalytics,
+    href: bureauTermsUrl,
+    lockedHint: "Accept the user consents first",
   },
 ];
 
@@ -155,6 +172,8 @@ export default function PanForm() {
   const [savedPan, setSavedPan] = useState("");
   const [progress, setProgress] = useState(initialProgress);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [declared, setDeclared] = useState(noTicks);
   const timers = useRef([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -196,6 +215,7 @@ export default function PanForm() {
     setPan("");
     setSavedPan("");
     setProgress(initialProgress);
+    setDeclared(noTicks);
     setOpen(["pan"]);
   };
 
@@ -240,13 +260,18 @@ export default function PanForm() {
       </div>
 
       <div className="border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
-        <Button
-          disabled={!allDone}
-          onClick={() => router.push("/privacy-review/documents")}
-        >
+        <Button disabled={!allDone} onClick={() => setSheetOpen(true)}>
           Continue
         </Button>
       </div>
+
+      <DeclarationsSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        ticks={declared}
+        onTicksChange={setDeclared}
+        onContinue={() => router.push("/privacy-review/documents")}
+      />
 
       <BottomSheet
         open={helpOpen}

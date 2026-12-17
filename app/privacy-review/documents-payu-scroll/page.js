@@ -23,14 +23,19 @@ import {
   userConsentsTitle,
   userConsentsUrl,
 } from "../../content/payuFinance";
+import {
+  DeclarationsSheet,
+  noTicks as noDeclarationTicks,
+} from "../Declarations";
 import NavProgress from "../NavProgress";
 import { PolicyBody } from "../shared";
 
 // Variant of /privacy-review/documents-payu: the same three PayU Finance
 // documents, read as one continuous scroll instead of slider cards. The
 // bottom container always shows one checkbox per document, unlocked in
-// order; ticking one scrolls to the end of that document. "Accept and continue" needs every
-// box ticked.
+// order; ticking one scrolls to the end of that document. "Accept and
+// continue" needs every box ticked, and opens a bottom sheet with the
+// optional declarations before moving on.
 
 const documents = [
   {
@@ -122,6 +127,8 @@ export default function Page() {
   const scrollRef = useRef(null);
   const sectionRefs = useRef({});
   const [ticks, setTicks] = useState(noTicks);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [declared, setDeclared] = useState(noDeclarationTicks);
 
   const total = documents.length;
   const doneCount = documents.filter((d) => ticks[d.id]).length;
@@ -158,6 +165,7 @@ export default function Page() {
 
   const reset = () => {
     setTicks(noTicks);
+    setDeclared(noDeclarationTicks);
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
@@ -204,13 +212,18 @@ export default function Page() {
           ))}
         </fieldset>
 
-        <Button
-          disabled={!allTicked}
-          onClick={() => router.push("/onboarding/otp")}
-        >
+        <Button disabled={!allTicked} onClick={() => setSheetOpen(true)}>
           Accept and continue
         </Button>
       </div>
+
+      <DeclarationsSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        ticks={declared}
+        onTicksChange={setDeclared}
+        onContinue={() => router.push("/onboarding/otp")}
+      />
     </div>
   );
 }

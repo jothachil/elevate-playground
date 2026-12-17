@@ -1,9 +1,7 @@
 "use client";
 
 import { Accordion } from "@base-ui/react/accordion";
-import { Collapsible } from "@base-ui/react/collapsible";
 import {
-  IconChevronDown,
   IconReportAnalytics,
   IconShieldLock,
   IconUserCheck,
@@ -11,7 +9,6 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/Button";
-import Checkbox from "../../components/Checkbox";
 import NavBar from "../../components/NavBar";
 import {
   bureauTermsSections,
@@ -25,6 +22,7 @@ import {
   userConsentsUrl,
 } from "../../content/payuFinance";
 import { ConsentCard } from "../ConsentCards";
+import { DeclarationsSheet, noTicks } from "../Declarations";
 import NavProgress from "../NavProgress";
 
 // Shared by /privacy-review/documents-payu (slider) and
@@ -32,10 +30,9 @@ import NavProgress from "../NavProgress";
 // Three PayU Finance documents. Same checklist as
 // /privacy-review/documents, with three cards in order: the PayU
 // Finance Privacy Policy, the user consents, and the CIBIL & Experian terms,
-// then a fixed bottom container with the PayU Payments consent and the
-// DND consent, each with its own checkbox, above "Accept and continue"
-// (enabled once every card is accepted; the boxes are optional). Each card
-// unlocks once the one before it is accepted.
+// each unlocking once the one before it is accepted. "Accept and continue"
+// is enabled once every card is accepted, and opens a bottom sheet with the
+// optional declarations before moving on.
 
 const documents = [
   {
@@ -76,71 +73,6 @@ const documents = [
   },
 ];
 
-// Two short statements shown above the bottom button: each has its own
-// checkbox (so each is recorded on its own), a plain-language line, and
-// the full legal text behind "Read full".
-const declarations = [
-  {
-    id: "payu-payments",
-    summary:
-      "PayU Finance can use my data from PayU Payments and PayU India Innovations to assess my credit.",
-    text: 'I authorize and grant my consent to PayU Finance India Private Limited ("PayU Finance"), to collect and process my data/ information (including derivatives / insights generated therefrom) from PayU Finance\'s affiliates, group companies, service providers or business partners (including PayU Payments Private Limited and PayU India Innovations Private Limited); for the purposes of evaluating my credit worthiness, extending loan facilities and/or such other purpose required under law.',
-  },
-  {
-    id: "dnd",
-    summary:
-      "PayU Finance can call, SMS, WhatsApp or email me about my loan, even if I’m on DND.",
-    text: "I authorize PayU Finance India Private Limited, its affiliates, group companies and business partners (including PayU Payments Private Limited) to contact me by call, SMS, WhatsApp, email or other channels regarding my loan application, account servicing, repayments and related products and services. This consent overrides any registration of my mobile number on the National Do Not Call (NDNC) / Do Not Disturb (DND) registry under the TRAI regulations. I understand that I may withdraw this consent at any time by writing to PayU Finance.",
-  },
-];
-
-const noTicks = Object.fromEntries(declarations.map((d) => [d.id, false]));
-
-/** One statement: checkbox, summary, and the full text behind "Read full". */
-function DeclarationRow({ item, checked, disabled, onCheckedChange }) {
-  const boxId = `${item.id}-box`;
-  return (
-    <Collapsible.Root className="flex flex-col gap-2 rounded-xl border border-border-primary p-3">
-      <div className="flex items-start gap-2">
-        <Checkbox
-          id={boxId}
-          checked={checked}
-          disabled={disabled}
-          onCheckedChange={onCheckedChange}
-          className="-m-0.5"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <label
-            htmlFor={boxId}
-            className={`text-xss/4 font-semibold text-content-primary ${
-              disabled ? "cursor-default" : "cursor-pointer"
-            }`}
-          >
-            {item.summary}
-          </label>
-          <Collapsible.Trigger className="group flex cursor-pointer items-center gap-0.5 self-start rounded text-xss/4 font-semibold text-content-brand outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-selected">
-            <span className="group-data-panel-open:hidden">Read full</span>
-            <span className="hidden group-data-panel-open:inline">
-              Hide full text
-            </span>
-            <IconChevronDown
-              size={14}
-              stroke={2.5}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-data-panel-open:rotate-180"
-            />
-          </Collapsible.Trigger>
-        </div>
-      </div>
-      <Collapsible.Panel className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
-        <p className="rounded-lg bg-background-secondary p-3 text-xss/4 text-content-secondary">
-          {item.text}
-        </p>
-      </Collapsible.Panel>
-    </Collapsible.Root>
-  );
-}
-
 const initialProgress = Object.fromEntries(
   documents.map((d) => [d.id, { position: 0, page: 0, accepted: false }]),
 );
@@ -150,6 +82,7 @@ export default function PayuReview({ acceptWith = "slider" }) {
   const [open, setOpen] = useState([documents[0].id]);
   const [progress, setProgress] = useState(initialProgress);
   const [ticks, setTicks] = useState(noTicks);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const timers = useRef([]);
   const scrollRef = useRef(null);
 
@@ -230,22 +163,19 @@ export default function PayuReview({ acceptWith = "slider" }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border-primary bg-background-primary px-4 pt-4 pb-[max(1rem,var(--safe-bottom))]">
-        {declarations.map((item) => (
-          <DeclarationRow
-            key={item.id}
-            item={item}
-            checked={ticks[item.id]}
-            onCheckedChange={(v) => setTicks((t) => ({ ...t, [item.id]: v }))}
-          />
-        ))}
-        <Button
-          disabled={!docsDone}
-          onClick={() => router.push("/onboarding/otp")}
-        >
+      <div className="border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
+        <Button disabled={!docsDone} onClick={() => setSheetOpen(true)}>
           Accept and continue
         </Button>
       </div>
+
+      <DeclarationsSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        ticks={ticks}
+        onTicksChange={setTicks}
+        onContinue={() => router.push("/onboarding/otp")}
+      />
     </div>
   );
 }

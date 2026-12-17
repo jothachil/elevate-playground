@@ -19,7 +19,10 @@ const debugSections = [
     title: "LP",
     pages: [
       { name: "Mobile number", path: "/onboarding" },
-      { name: "PAN + privacy policy + user consents", path: "/onboarding/pan" },
+      {
+        name: "PAN + privacy policy + user consents + bureau T&C",
+        path: "/onboarding/pan",
+      },
       { name: "KFS + MITC", path: "/privacy-review/documents" },
     ],
   },
@@ -54,16 +57,12 @@ const debugSections = [
     title: "Xpress",
     pages: [
       {
-        name: "T&C + insurance + KFS + loan agreement + OTP",
-        path: "/privacy-review/documents-kfs-otp",
-      },
-      {
         name: "Privacy policy + consents + bureau T&C + declarations",
         path: "/privacy-review/documents-payu",
       },
       {
-        name: "Privacy policy + consents + bureau T&C with checkboxes",
-        path: "/privacy-review/documents-payu-checkbox",
+        name: "T&C + insurance + KFS + loan agreement + OTP",
+        path: "/privacy-review/documents-kfs-otp",
       },
       {
         name: "Privacy policy + consents + bureau T&C in one scroll",
@@ -90,6 +89,10 @@ const debugSections = [
         path: "/onboarding/two-sliders",
       },
       { name: "Privacy policy in a window", path: "/privacy-review/window" },
+      {
+        name: "Privacy policy + consents + bureau T&C with checkboxes",
+        path: "/privacy-review/documents-payu-checkbox",
+      },
     ],
   },
 ];
@@ -118,13 +121,21 @@ function DebugPageLink({ name, path, active }) {
   );
 }
 
-/** A section folded behind its heading, like a folder. Starts open when
- * the current page is inside it. */
+/** A section folded behind its heading, like a folder. Opens when the
+ * current page is inside it, and otherwise stays as you left it. */
 function ArchiveSection({ section, pathname }) {
   const hasActive = section.pages.some((p) => p.path === pathname);
+  const [open, setOpen] = useState(hasActive);
+  const [prevActive, setPrevActive] = useState(hasActive);
+  if (hasActive !== prevActive) {
+    setPrevActive(hasActive);
+    if (hasActive) setOpen(true);
+  }
+
   return (
     <Collapsible.Root
-      defaultOpen={hasActive}
+      open={open}
+      onOpenChange={setOpen}
       render={(props) => <section {...props} aria-label={section.title} />}
       className="flex flex-col gap-1"
     >
