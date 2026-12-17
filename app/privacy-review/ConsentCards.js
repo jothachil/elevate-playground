@@ -13,6 +13,7 @@ import {
   IconShieldLock,
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import Checkbox from "../components/Checkbox";
 import SlideToAccept from "../components/SlideToAccept";
 import {
   privacyPolicySections,
@@ -66,6 +67,8 @@ const panelClass =
 // with previous / next controls, and a slide-to-accept. Slider positions:
 // 0 … total-1 = sections, total = accept. `state` is { position, page,
 // accepted }; `onChange` gets a patch of position and page.
+// `acceptWith="checkbox"` swaps the slider for an "I accept" checkbox under
+// the preview; unticking it sets `accepted` back to false via `onChange`.
 export function ConsentCard({
   doc,
   state,
@@ -73,6 +76,7 @@ export function ConsentCard({
   lockedHint = "Enter your mobile number first",
   onChange,
   onAccept,
+  acceptWith = "slider",
 }) {
   const { sections } = doc;
   const total = sections.length;
@@ -88,6 +92,7 @@ export function ConsentCard({
   return (
     <Accordion.Item
       value={doc.id}
+      data-consent={doc.id}
       disabled={locked}
       className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
     >
@@ -180,20 +185,32 @@ export function ConsentCard({
             </div>
           </div>
 
-          <SlideToAccept
-            steps={total}
-            value={accepted ? total : position}
-            onValueChange={(next) =>
-              onChange({ position: next, page: Math.min(next, total - 1) })
-            }
-            accepted={accepted}
-            onAccept={onAccept}
-            label={`Slide to accept ${doc.name}`}
-            endLabel="Release to accept"
-            acceptedLabel={`${doc.name} accepted`}
-            getStepLabel={(p) => `Section ${p + 1} of ${total}`}
-            ariaLabel={`Slide to review and accept the ${doc.name}`}
-          />
+          {acceptWith === "checkbox" ? (
+            <Checkbox
+              checked={accepted}
+              onCheckedChange={(v) =>
+                v ? onAccept() : onChange({ accepted: false })
+              }
+              className="rounded-xl border border-border-primary p-3"
+            >
+              {doc.consentLabel ?? `I accept the ${doc.title}`}
+            </Checkbox>
+          ) : (
+            <SlideToAccept
+              steps={total}
+              value={accepted ? total : position}
+              onValueChange={(next) =>
+                onChange({ position: next, page: Math.min(next, total - 1) })
+              }
+              accepted={accepted}
+              onAccept={onAccept}
+              label={`Slide to accept ${doc.name}`}
+              endLabel="Release to accept"
+              acceptedLabel={`${doc.name} accepted`}
+              getStepLabel={(p) => `Section ${p + 1} of ${total}`}
+              ariaLabel={`Slide to review and accept the ${doc.name}`}
+            />
+          )}
         </div>
       </Accordion.Panel>
     </Accordion.Item>

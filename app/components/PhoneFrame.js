@@ -57,6 +57,14 @@ export const statusBarByRoute = [
     match: "/privacy-review/documents-payu",
     background: "bg-background-secondary",
   },
+  {
+    match: "/privacy-review/documents-payu-checkbox",
+    background: "bg-background-secondary",
+  },
+  {
+    match: "/privacy-review/documents-payu-scroll",
+    background: "bg-background-secondary",
+  },
   { match: "/onboarding/pan", background: "bg-background-secondary" },
 ];
 

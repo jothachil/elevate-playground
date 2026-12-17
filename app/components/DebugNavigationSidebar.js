@@ -61,6 +61,14 @@ const debugSections = [
         name: "Privacy policy + consents + bureau T&C + declarations",
         path: "/privacy-review/documents-payu",
       },
+      {
+        name: "Privacy policy + consents + bureau T&C with checkboxes",
+        path: "/privacy-review/documents-payu-checkbox",
+      },
+      {
+        name: "Privacy policy + consents + bureau T&C in one scroll",
+        path: "/privacy-review/documents-payu-scroll",
+      },
     ],
   },
   {
