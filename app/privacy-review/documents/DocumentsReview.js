@@ -67,6 +67,11 @@ function StatusBadge({ reviewed }) {
  * The documents checklist screen. `documents` lists the cards (default KFS
  * + MITC); `top` is an optional card shown above them. `showBack={false}`
  * hides the nav bar's back button.
+ *
+ * `lead` adds a first step before the documents, such as a form card:
+ * `{ id, done, hint, render: (onDone) => <Accordion.Item value={id} …/>,
+ * onReset }`. The documents stay locked (showing `hint`) until it's done,
+ * and it counts towards the nav progress.
  */
 export default function DocumentsReview({
   documents = defaultDocuments,
@@ -74,8 +79,10 @@ export default function DocumentsReview({
   showBack = true,
   desktop = false,
   backHref = "/onboarding",
+  lead = null,
 }) {
-  const [open, setOpen] = useState([documents[0].id]);
+  const firstOpen = lead ? lead.id : documents[0].id;
+  const [open, setOpen] = useState([firstOpen]);
   const [progress, setProgress] = useState(() =>
     Object.fromEntries(documents.map((d) => [d.id, { pos: 0, page: 0 }])),
   );
@@ -88,8 +95,22 @@ export default function DocumentsReview({
   const advanceTimer = useRef(null);
   const expandedDoc = documents.find((d) => d.id === expanded);
 
-  const reviewedCount = documents.filter((d) => reviewed[d.id]).length;
-  const allReviewed = reviewedCount === documents.length;
+  const docsReviewed = documents.filter((d) => reviewed[d.id]).length;
+  const leadDone = lead ? lead.done : true;
+  const locked = !leadDone;
+  const total = documents.length + (lead ? 1 : 0);
+  const reviewedCount = docsReviewed + (lead?.done ? 1 : 0);
+  const allReviewed = reviewedCount === total;
+
+  // The lead step is done: open the first document still to accept.
+  const onLeadDone = () => {
+    clearTimeout(advanceTimer.current);
+    const next = documents.find((d) => !reviewed[d.id]);
+    advanceTimer.current = setTimeout(
+      () => setOpen(next ? [next.id] : []),
+      600,
+    );
+  };
 
   const update = (id, next) =>
     setProgress((p) => ({ ...p, [id]: { ...p[id], ...next } }));
@@ -116,7 +137,8 @@ export default function DocumentsReview({
       Object.fromEntries(documents.map((d) => [d.id, { pos: 0, page: 0 }])),
     );
     setExpanded(null);
-    setOpen([documents[0].id]);
+    lead?.onReset?.();
+    setOpen([firstOpen]);
   };
 
   const content = (
@@ -128,6 +150,7 @@ export default function DocumentsReview({
         multiple={false}
         className="flex flex-col gap-3"
       >
+        {lead?.render(onLeadDone)}
         {documents.map((doc) => {
           const isPdf = Boolean(doc.pdf);
           const N = isPdf ? (pdfPages[doc.id] ?? 0) : doc.sections.length;
@@ -141,15 +164,18 @@ export default function DocumentsReview({
             <Accordion.Item
               key={doc.id}
               value={doc.id}
+              disabled={locked}
               className="overflow-hidden rounded-2xl border border-border-primary bg-background-primary"
             >
               <Accordion.Header render={(props) => <h2 {...props} />}>
-                <Accordion.Trigger className="group flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-selected">
+                <Accordion.Trigger className="group flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-selected data-disabled:cursor-not-allowed">
                   <span
                     className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                       done
                         ? "bg-background-light-postive text-content-primary"
-                        : "bg-background-light-brand text-content-brand"
+                        : locked
+                          ? "bg-background-secondary text-content-tertiary"
+                          : "bg-background-light-brand text-content-brand"
                     }`}
                   >
                     {done ? (
@@ -159,25 +185,33 @@ export default function DocumentsReview({
                     )}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-sm/6 font-bold text-content-primary">
+                    <span
+                      className={`text-sm/6 font-bold ${
+                        locked
+                          ? "text-content-tertiary"
+                          : "text-content-primary"
+                      }`}
+                    >
                       {doc.title}
                     </span>
                     <span className="text-xss/4 text-content-secondary">
-                      {doc.subtitle ??
-                        (isPdf
-                          ? N
-                            ? `${N} pages · PDF`
-                            : "PDF"
-                          : `${N} sections`)}
+                      {locked && lead.hint
+                        ? lead.hint
+                        : (doc.subtitle ??
+                          (isPdf
+                            ? N
+                              ? `${N} pages · PDF`
+                              : "PDF"
+                            : `${N} sections`))}
                       {doc.placeholder ? " · placeholder text" : ""}
                     </span>
                   </span>
-                  <StatusBadge reviewed={done} />
+                  {!locked && <StatusBadge reviewed={done} />}
                   <IconChevronDown
                     size={20}
                     stroke={2}
                     aria-hidden="true"
-                    className="shrink-0 text-content-secondary transition-transform duration-200 group-data-panel-open:rotate-180"
+                    className="shrink-0 text-content-secondary transition-transform duration-200 group-data-disabled:opacity-40 group-data-panel-open:rotate-180"
                   />
                 </Accordion.Trigger>
               </Accordion.Header>
@@ -300,7 +334,7 @@ export default function DocumentsReview({
       <p className="text-center text-xss/4 text-content-secondary">
         {allReviewed
           ? "All documents reviewed"
-          : `Read and accept each one to continue · ${reviewedCount} of ${documents.length} done`}
+          : `Read and accept each one to continue · ${reviewedCount} of ${total} done`}
       </p>
       <Button disabled={!allReviewed}>Continue</Button>
     </>
@@ -324,11 +358,11 @@ export default function DocumentsReview({
         backHref={backHref}
         title="Review our documents"
         subtitle="Read and accept each one to continue"
-        progress={{ value: reviewedCount, max: documents.length }}
+        progress={{ value: reviewedCount, max: total }}
         action={
           <NavProgress
             done={reviewedCount}
-            total={documents.length}
+            total={total}
             onReset={resetConsents}
           />
         }
@@ -347,11 +381,11 @@ export default function DocumentsReview({
         backHref={backHref}
         showBack={showBack}
         background="bg-background-secondary"
-        progress={{ value: reviewedCount, max: documents.length }}
+        progress={{ value: reviewedCount, max: total }}
         action={
           <NavProgress
             done={reviewedCount}
-            total={documents.length}
+            total={total}
             onReset={resetConsents}
           />
         }

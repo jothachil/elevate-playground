@@ -48,7 +48,7 @@ const debugSections = [
     title: "Meesho",
     pages: [
       {
-        name: "KYC details + MITC + KFS",
+        name: "KYC details + father’s name + MITC + KFS",
         path: "/privacy-review/documents-user",
       },
     ],
