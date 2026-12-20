@@ -5,6 +5,12 @@ import { IconChevronDown } from "@tabler/icons-react";
 import BottomSheet from "../components/BottomSheet";
 import Button from "../components/Button";
 import Checkbox from "../components/Checkbox";
+import {
+  bureauTermsSections,
+  userConsentsSections,
+  userConsentsUrl,
+} from "../content/payuFinance";
+import { PolicyBody } from "./shared";
 
 // Two optional PayU Finance statements, shown in a bottom sheet before moving
 // on from the /privacy-review/documents-payu* pages and /onboarding/pan. Each has its own
@@ -29,7 +35,26 @@ export const noTicks = Object.fromEntries(
   declarations.map((d) => [d.id, false]),
 );
 
-/** One statement: checkbox, summary, and the full text behind "Read full". */
+// The user consents and the CIBIL & Experian terms as checkboxes, for
+// /onboarding/pan-sheet. Both are needed to continue. Their full text is
+// whole documents, so "Read full" shows them in a short scroll.
+const requiredConsents = [
+  {
+    id: "user-consents",
+    summary: "I give PayU Finance the consents it needs to process my loan.",
+    sections: userConsentsSections,
+    href: userConsentsUrl,
+  },
+  {
+    id: "bureau-terms",
+    summary: "PayU Finance can fetch my credit report from CIBIL and Experian.",
+    sections: bureauTermsSections,
+  },
+];
+
+/** One statement: checkbox, summary, and the full text behind "Read full":
+ * `text` (a paragraph) or `sections` (a document, in a short scroll, with
+ * a link to `href` when there is one). */
 function DeclarationRow({ item, checked, disabled, onCheckedChange }) {
   const boxId = `${item.id}-box`;
   return (
@@ -66,9 +91,32 @@ function DeclarationRow({ item, checked, disabled, onCheckedChange }) {
         </div>
       </div>
       <Collapsible.Panel className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
-        <p className="rounded-lg bg-background-secondary p-3 text-xss/4 text-content-secondary">
-          {item.text}
-        </p>
+        {item.sections ? (
+          <div className="flex max-h-56 flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg bg-background-secondary p-3">
+            {item.sections.map((section) => (
+              <div key={section.id} className="flex flex-col gap-1">
+                <p className="text-xss/4 font-bold text-content-primary">
+                  {section.title}
+                </p>
+                <PolicyBody section={section} size="sm" />
+              </div>
+            ))}
+            {item.href && (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="self-start rounded text-xss/4 font-semibold text-content-brand underline outline-none focus-visible:outline-2 focus-visible:outline-border-selected"
+              >
+                Open the full document
+              </a>
+            )}
+          </div>
+        ) : (
+          <p className="rounded-lg bg-background-secondary p-3 text-xss/4 text-content-secondary">
+            {item.text}
+          </p>
+        )}
       </Collapsible.Panel>
     </Collapsible.Root>
   );
@@ -117,6 +165,52 @@ export function DeclarationsSheet({
             Decline all
           </Button>
         </div>
+      </div>
+    </BottomSheet>
+  );
+}
+
+const allConsents = [...requiredConsents, ...declarations];
+
+export const noConsentTicks = Object.fromEntries(
+  allConsents.map((d) => [d.id, false]),
+);
+
+/** For /onboarding/pan-sheet: the user consents and the CIBIL & Experian
+ * terms (both needed) and the two optional statements, in one list.
+ * "Continue" keeps the boxes as they are and needs the two required ones.
+ * `ticks` is { [id]: boolean }. */
+export function ConsentsSheet({
+  open,
+  onOpenChange,
+  ticks,
+  onTicksChange,
+  onContinue,
+}) {
+  const requiredDone = requiredConsents.every((d) => ticks[d.id]);
+
+  return (
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="You’re in control of your data"
+      description="Accept the first two to continue. The rest are optional."
+    >
+      <div className="flex flex-col gap-5 pb-[var(--safe-bottom)]">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="sr-only">Your consents</legend>
+          {allConsents.map((item) => (
+            <DeclarationRow
+              key={item.id}
+              item={item}
+              checked={ticks[item.id]}
+              onCheckedChange={(v) => onTicksChange({ ...ticks, [item.id]: v })}
+            />
+          ))}
+        </fieldset>
+        <Button disabled={!requiredDone} onClick={onContinue}>
+          Continue
+        </Button>
       </div>
     </BottomSheet>
   );

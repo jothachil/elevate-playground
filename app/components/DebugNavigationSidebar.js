@@ -20,8 +20,12 @@ const debugSections = [
     pages: [
       { name: "Mobile number", path: "/onboarding" },
       {
-        name: "PAN + privacy policy + user consents + bureau T&C",
+        name: "v1 · PAN + privacy policy + user consents + bureau T&C",
         path: "/onboarding/pan",
+      },
+      {
+        name: "v2 · PAN + privacy policy, consents + bureau T&C in a sheet",
+        path: "/onboarding/pan-sheet",
       },
       { name: "KFS + MITC", path: "/privacy-review/documents" },
     ],
@@ -57,8 +61,12 @@ const debugSections = [
     title: "Xpress",
     pages: [
       {
-        name: "Privacy policy + consents + bureau T&C + declarations",
+        name: "v1 · Privacy policy + consents + bureau T&C + declarations",
         path: "/privacy-review/documents-payu",
+      },
+      {
+        name: "v2 · Privacy policy, consents + bureau T&C in a sheet",
+        path: "/privacy-review/documents-payu-sheet",
       },
       {
         name: "T&C + insurance + KFS + loan agreement + OTP",

@@ -22,11 +22,17 @@ import {
   userConsentsUrl,
 } from "../../content/payuFinance";
 import { ConsentCard } from "../ConsentCards";
-import { DeclarationsSheet, noTicks } from "../Declarations";
+import {
+  ConsentsSheet,
+  DeclarationsSheet,
+  noConsentTicks,
+  noTicks,
+} from "../Declarations";
 import NavProgress from "../NavProgress";
 
 // Shared by /privacy-review/documents-payu (slider) and
-// /privacy-review/documents-payu-checkbox (`acceptWith="checkbox"`).
+// /privacy-review/documents-payu-checkbox (`acceptWith="checkbox"`) and
+// /privacy-review/documents-payu-sheet (`consentsInSheet`, v2).
 // Three PayU Finance documents. Same checklist as
 // /privacy-review/documents, with three cards in order: the PayU
 // Finance Privacy Policy, the user consents, and the CIBIL & Experian terms,
@@ -34,7 +40,7 @@ import NavProgress from "../NavProgress";
 // is enabled once every card is accepted, and opens a bottom sheet with the
 // optional declarations before moving on.
 
-const documents = [
+const allDocuments = [
   {
     id: "payu-privacy",
     name: "Privacy Policy",
@@ -73,15 +79,29 @@ const documents = [
   },
 ];
 
-const initialProgress = Object.fromEntries(
-  documents.map((d) => [d.id, { position: 0, page: 0, accepted: false }]),
-);
+const progressFor = (documents) =>
+  Object.fromEntries(
+    documents.map((d) => [d.id, { position: 0, page: 0, accepted: false }]),
+  );
 
-export default function PayuReview({ acceptWith = "slider" }) {
+/** With `consentsInSheet` (v2), only the Privacy Policy stays a card; the
+ * user consents and the CIBIL & Experian terms move into the bottom sheet
+ * as required checkboxes, with the optional declarations. The sheet opens
+ * by itself once the Privacy Policy is accepted, so there is no bottom
+ * button. */
+export default function PayuReview({
+  acceptWith = "slider",
+  consentsInSheet = false,
+}) {
+  const documents = consentsInSheet
+    ? allDocuments.filter((d) => d.id === "payu-privacy")
+    : allDocuments;
+  const initialProgress = progressFor(documents);
+  const noSheetTicks = consentsInSheet ? noConsentTicks : noTicks;
   const router = useRouter();
   const [open, setOpen] = useState([documents[0].id]);
   const [progress, setProgress] = useState(initialProgress);
-  const [ticks, setTicks] = useState(noTicks);
+  const [ticks, setTicks] = useState(noSheetTicks);
   const [sheetOpen, setSheetOpen] = useState(false);
   const timers = useRef([]);
   const scrollRef = useRef(null);
@@ -116,15 +136,24 @@ export default function PayuReview({ acceptWith = "slider" }) {
     if (acceptWith === "checkbox" && next) {
       timers.current.push(setTimeout(() => scrollToCard(next.id), 850));
     }
+    // v2: accepting the last card opens the consents sheet.
+    const othersDone = documents.every(
+      (d, j) => j === i || progress[d.id].accepted,
+    );
+    if (consentsInSheet && othersDone) {
+      timers.current.push(setTimeout(() => setSheetOpen(true), 900));
+    }
   };
 
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setProgress(initialProgress);
-    setTicks(noTicks);
+    setTicks(noSheetTicks);
     setOpen([documents[0].id]);
   };
+
+  const Sheet = consentsInSheet ? ConsentsSheet : DeclarationsSheet;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background-secondary">
@@ -138,7 +167,9 @@ export default function PayuReview({ acceptWith = "slider" }) {
 
       <div
         ref={scrollRef}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4"
+        className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 ${
+          consentsInSheet ? "pb-[max(1rem,var(--safe-bottom))]" : "pb-4"
+        }`}
       >
         <div className="flex flex-col gap-3">
           <Accordion.Root
@@ -163,13 +194,15 @@ export default function PayuReview({ acceptWith = "slider" }) {
         </div>
       </div>
 
-      <div className="border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
-        <Button disabled={!docsDone} onClick={() => setSheetOpen(true)}>
-          Accept and continue
-        </Button>
-      </div>
+      {!consentsInSheet && (
+        <div className="border-t border-border-primary bg-background-primary px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
+          <Button disabled={!docsDone} onClick={() => setSheetOpen(true)}>
+            Accept and continue
+          </Button>
+        </div>
+      )}
 
-      <DeclarationsSheet
+      <Sheet
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         ticks={ticks}
