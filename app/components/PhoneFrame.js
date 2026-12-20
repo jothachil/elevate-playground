@@ -62,6 +62,14 @@ export const statusBarByRoute = [
     background: "bg-background-secondary",
   },
   {
+    match: "/privacy-review/checkout-payu",
+    background: "bg-background-secondary",
+  },
+  {
+    match: "/privacy-review/checkout-payu-sheet",
+    background: "bg-background-secondary",
+  },
+  {
     match: "/privacy-review/documents-payu-checkbox",
     background: "bg-background-secondary",
   },

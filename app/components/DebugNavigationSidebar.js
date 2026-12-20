@@ -34,6 +34,14 @@ const debugSections = [
     title: "Checkout Web",
     pages: [
       {
+        name: "v1 · Privacy policy + consents + bureau T&C + declarations",
+        path: "/privacy-review/checkout-payu",
+      },
+      {
+        name: "v2 · Privacy policy, consents + bureau T&C in a sheet",
+        path: "/privacy-review/checkout-payu-sheet",
+      },
+      {
         name: "KFS + MITC",
         path: "/privacy-review/documents-kfs-mitc",
       },
