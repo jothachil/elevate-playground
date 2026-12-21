@@ -176,30 +176,34 @@ export const noConsentTicks = Object.fromEntries(
   allConsents.map((d) => [d.id, false]),
 );
 
-/** For /onboarding/pan-sheet: the user consents and the CIBIL & Experian
- * terms (both needed) and the two optional statements, in one list.
- * "Continue" keeps the boxes as they are and needs the two required ones.
- * `ticks` is { [id]: boolean }. */
+/** Consents in one list, where some are needed to go on: "Continue" keeps the
+ * boxes as they are and is enabled once every `required` one is ticked. By
+ * default (/onboarding/pan-sheet and the PayU v2 pages) it lists the user
+ * consents and the CIBIL & Experian terms (both needed) and the two optional
+ * statements. `ticks` is { [id]: boolean }. */
 export function ConsentsSheet({
   open,
   onOpenChange,
   ticks,
   onTicksChange,
   onContinue,
+  consents = allConsents,
+  required = requiredConsents,
+  description = "Accept the first two to continue. The rest are optional.",
 }) {
-  const requiredDone = requiredConsents.every((d) => ticks[d.id]);
+  const requiredDone = required.every((d) => ticks[d.id]);
 
   return (
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
       title="You’re in control of your data"
-      description="Accept the first two to continue. The rest are optional."
+      description={description}
     >
       <div className="flex flex-col gap-5 pb-[var(--safe-bottom)]">
         <fieldset className="flex flex-col gap-3">
           <legend className="sr-only">Your consents</legend>
-          {allConsents.map((item) => (
+          {consents.map((item) => (
             <DeclarationRow
               key={item.id}
               item={item}
@@ -213,5 +217,20 @@ export function ConsentsSheet({
         </Button>
       </div>
     </BottomSheet>
+  );
+}
+
+const dataConsent = declarations.filter((d) => d.id === "payu-payments");
+
+/** The same two statements as DeclarationsSheet, but the PayU data one is
+ * needed to continue; only the DND one is optional. */
+export function DataConsentSheet(props) {
+  return (
+    <ConsentsSheet
+      {...props}
+      consents={declarations}
+      required={dataConsent}
+      description="Accept the first one to continue. The second is optional."
+    />
   );
 }

@@ -42,6 +42,10 @@ const debugSections = [
         path: "/privacy-review/checkout-payu-sheet",
       },
       {
+        name: "v3 · Same as v1, PayU data consent is mandatory",
+        path: "/privacy-review/checkout-payu-required",
+      },
+      {
         name: "KFS + MITC",
         path: "/privacy-review/documents-kfs-mitc",
       },

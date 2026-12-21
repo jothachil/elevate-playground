@@ -24,6 +24,7 @@ import {
 import { ConsentCard } from "../ConsentCards";
 import {
   ConsentsSheet,
+  DataConsentSheet,
   DeclarationsSheet,
   noConsentTicks,
   noTicks,
@@ -88,10 +89,13 @@ const progressFor = (documents) =>
  * user consents and the CIBIL & Experian terms move into the bottom sheet
  * as required checkboxes, with the optional declarations. The sheet opens
  * by itself once the Privacy Policy is accepted, so there is no bottom
- * button. */
+ * button.
+ * With `dataConsentRequired` (v3), all three stay cards, and the sheet's PayU
+ * data consent must be ticked to continue. */
 export default function PayuReview({
   acceptWith = "slider",
   consentsInSheet = false,
+  dataConsentRequired = false,
 }) {
   const documents = consentsInSheet
     ? allDocuments.filter((d) => d.id === "payu-privacy")
@@ -153,7 +157,9 @@ export default function PayuReview({
     setOpen([documents[0].id]);
   };
 
-  const Sheet = consentsInSheet ? ConsentsSheet : DeclarationsSheet;
+  let Sheet = DeclarationsSheet;
+  if (consentsInSheet) Sheet = ConsentsSheet;
+  else if (dataConsentRequired) Sheet = DataConsentSheet;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background-secondary">
